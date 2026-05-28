@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LANCER — Reinforcement Learning for Vehicular Autonomy</title>
+  <style>
+    :root {
+      --bg:        #0d1117;
+      --surface:   #161b22;
+      --border:    #30363d;
+      --accent:    #58a6ff;
+      --accent2:   #3fb950;
+      --text:      #c9d1d9;
+      --text-dim:  #8b949e;
+      --code-bg:   #1f2937;
+      --tag-bg:    #1c3040;
+      --warning:   #d29922;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    /* ── TOP NAV ──────────────────────────────────────────────── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      padding: 0 2rem;
+      height: 52px;
+    }
+    nav .brand {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #fff;
+      text-decoration: none;
+      letter-spacing: .5px;
+    }
+    nav a {
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 0.875rem;
+      transition: color .15s;
+    }
+    nav a:hover, nav a.active { color: var(--accent); }
+
+    /* ── PAGE LAYOUT ──────────────────────────────────────────── */
+    .layout {
+      display: flex;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      gap: 2.5rem;
+    }
+
+    /* ── SIDEBAR ──────────────────────────────────────────────── */
+    aside {
+      width: 220px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 68px;
+      align-self: flex-start;
+      max-height: calc(100vh - 80px);
+      overflow-y: auto;
+    }
+    aside ul { list-style: none; }
+    aside li { margin: 0; }
+    aside a {
+      display: block;
+      padding: 5px 10px;
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 0.8rem;
+      border-left: 2px solid transparent;
+      transition: all .15s;
+    }
+    aside a:hover { color: var(--text); border-color: var(--border); }
+    aside .toc-h2 { font-weight: 600; color: var(--text); margin-top: .75rem; padding-left: 0; border-left: none; font-size: .8rem; }
+    aside .toc-h3 { padding-left: 14px; }
+
+    /* ── MAIN CONTENT ─────────────────────────────────────────── */
+    main { flex: 1; min-width: 0; }
+
+    section { margin-bottom: 3.5rem; }
+
+    h1 { font-size: 2rem; color: #fff; margin-bottom: .4rem; }
+    h2 {
+      font-size: 1.25rem;
+      color: #fff;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: .4rem;
+      margin-bottom: 1.25rem;
+      margin-top: 2.5rem;
+    }
+    h3 { font-size: 1rem; color: var(--accent); margin: 1.25rem 0 .6rem; }
+    h4 { font-size: 0.9rem; color: var(--text); margin: 1rem 0 .4rem; }
+    p { margin-bottom: .9rem; color: var(--text); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    strong { color: #fff; }
+
+    .subtitle { color: var(--text-dim); font-size: .95rem; margin-bottom: 1.5rem; }
+
+    /* badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 12px;
+      font-size: .7rem;
+      font-weight: 600;
+      background: var(--tag-bg);
+      color: var(--accent);
+      margin-left: .4rem;
+      vertical-align: middle;
+      border: 1px solid #1e3a5f;
+    }
+    .badge.green { background: #0d2318; color: var(--accent2); border-color: #1a4a2e; }
+
+    /* ── CODE BLOCKS ──────────────────────────────────────────── */
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      overflow-x: auto;
+      margin: .75rem 0 1.25rem;
+      font-size: .82rem;
+      line-height: 1.6;
+    }
+    code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: .82rem;
+    }
+    p code, li code, td code {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      color: #e8b88a;
+    }
+
+    /* ── MATH NOTATION ────────────────────────────────────────– */
+    .equation {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem;
+      margin: 1rem 0;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      overflow-x: auto;
+    }
+
+    /* ── TABLES ───────────────────────────────────────────────── */
+    .table-wrap { overflow-x: auto; margin: .75rem 0 1.5rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .85rem;
+    }
+    th {
+      background: var(--surface);
+      color: var(--text-dim);
+      text-align: left;
+      padding: 8px 12px;
+      font-weight: 600;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,.03); }
+
+    /* ── CALLOUTS ─────────────────────────────────────────────── */
+    .callout {
+      border-left: 3px solid var(--accent);
+      background: #0d1f33;
+      border-radius: 0 6px 6px 0;
+      padding: .75rem 1rem;
+      margin: 1rem 0 1.5rem;
+      font-size: .875rem;
+    }
+    .callout.warn {
+      border-color: var(--warning);
+      background: #1e1700;
+    }
+    .callout.success {
+      border-color: var(--accent2);
+      background: #0d2318;
+    }
+    .callout p { margin: 0; color: var(--text); }
+    .callout-title { font-weight: 700; margin-bottom: .25rem; }
+    .callout.warn .callout-title { color: var(--warning); }
+    .callout .callout-title { color: var(--accent); }
+    .callout.success .callout-title { color: var(--accent2); }
+
+    /* ── LIST STYLES ──────────────────────────────────────────– */
+    ul, ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    li { margin-bottom: .4rem; }
+
+    /* ── COMPARISON GRIDS ─────────────────────────────────────– */
+    .learning-types {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    .type-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+    }
+
+    .type-icon {
+      font-size: 2rem;
+      margin-bottom: .5rem;
+    }
+
+    .type-name {
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: .4rem;
+      font-size: 0.9rem;
+    }
+
+    .type-desc {
+      font-size: .8rem;
+      color: var(--text-dim);
+      line-height: 1.4;
+    }
+
+    .algo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    .algo-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+    }
+
+    .algo-name {
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: .4rem;
+    }
+
+    .algo-desc {
+      font-size: .8rem;
+      color: var(--text-dim);
+      margin-bottom: .5rem;
+    }
+
+    .algo-badge {
+      font-size: .7rem;
+      background: rgba(88, 166, 255, 0.2);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+      text-align: center;
+    }
+
+    /* ── FOOTER ───────────────────────────────────────────────– */
+    footer {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 2rem;
+      font-size: .8rem;
+      color: var(--text-dim);
+    }
+    footer p { margin-bottom: .4rem; line-height: 1.6; max-width: 860px; margin-left: auto; margin-right: auto; }
+
+    /* ── PDF VIEWER ───────────────────────────────────────────– */
+    .pdf-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .pdf-section h3 {
+      margin-top: 0;
+    }
+
+    .pdf-embed {
+      width: 100%;
+      height: 600px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin: 1rem 0;
+    }
+
+    .pdf-link {
+      display: inline-block;
+      background: var(--accent);
+      color: #000;
+      padding: 8px 16px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      margin-top: 0.5rem;
+    }
+
+    .pdf-link:hover {
+      opacity: 0.9;
+    }
+
+    @media (max-width: 900px) {
+      aside { display: none; }
+      .layout { padding: 1.25rem 1rem; }
+      .pdf-embed { height: 400px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ─────────────────────────────────────────────────────── -->
+<nav>
+  <a class="brand" href="index.html">LANCER</a>
+  <a href="index.html">Home</a>
+  <a href="blog-research-talk.html">Research Talk</a>
+  <a href="blog-student-seminar.html" class="active">Student Seminar</a>
+  <a href="data-collection-api.html">Data Collection API</a>
+</nav>
+
+<!-- ── LAYOUT ──────────────────────────────────────────────────── -->
+<div class="layout">
+
+  <!-- sidebar TOC -->
+  <aside>
+    <ul>
+      <li><a class="toc-h2" href="#overview">Overview</a></li>
+      <li><a class="toc-h3" href="#pdf-original">Original PDF</a></li>
+      <li><a class="toc-h2" href="#learning-types">Types of Learning</a></li>
+      <li><a class="toc-h3" href="#supervised">Supervised Learning</a></li>
+      <li><a class="toc-h3" href="#unsupervised">Unsupervised Learning</a></li>
+      <li><a class="toc-h3" href="#reinforcement">Reinforcement Learning</a></li>
+      <li><a class="toc-h2" href="#rl-foundations">RL Foundations</a></li>
+      <li><a class="toc-h3" href="#markov">Markov Decision Processes</a></li>
+      <li><a class="toc-h3" href="#value-policy">Values & Policies</a></li>
+      <li><a class="toc-h2" href="#algorithms">RL Algorithms</a></li>
+      <li><a class="toc-h3" href="#mcts">Monte Carlo Tree Search</a></li>
+      <li><a class="toc-h3" href="#q-learning">Q-Learning</a></li>
+      <li><a class="toc-h3" href="#deep-rl">Deep RL Methods</a></li>
+      <li><a class="toc-h2" href="#vehicular">Vehicular Autonomy</a></li>
+      <li><a class="toc-h3" href="#sim-to-real">Sim-to-Real Transfer</a></li>
+      <li><a class="toc-h3" href="#applications">Practical Applications</a></li>
+    </ul>
+  </aside>
+
+  <!-- main content -->
+  <main>
+
+    <!-- ── HERO ──────────────────────────────────────────────── -->
+    <section id="overview">
+      <h1>Reinforcement Learning for Vehicular Autonomy</h1>
+      <p class="subtitle">Mathematical foundations, algorithms, and practical applications in autonomous driving</p>
+
+      <div class="callout success">
+        <p class="callout-title">Learning Objectives</p>
+        <p>
+          After reading this article, you will understand:
+        </p>
+        <ul style="margin: 0.5rem 0 0 0; padding-left: 1.5rem;">
+          <li>The three fundamental paradigms of machine learning</li>
+          <li>Mathematical foundations of reinforcement learning (MDPs, Bellman equations)</li>
+          <li>Major RL algorithms and their characteristics</li>
+          <li>How RL applies to autonomous vehicle control</li>
+          <li>Challenges in sim-to-real transfer and practical deployment</li>
+        </ul>
+      </div>
+
+      <p>
+        Machine learning has revolutionized artificial intelligence, enabling systems to learn patterns from data 
+        and make intelligent decisions. Within machine learning, <strong>reinforcement learning (RL)</strong> stands apart 
+        as a powerful paradigm for training agents to make sequences of decisions in complex, uncertain environments.
+      </p>
+
+      <p>
+        This article explores the theory, algorithms, and applications of reinforcement learning, with particular 
+        emphasis on its application to autonomous vehicle control—the core focus of the LANCER research initiative.
+      </p>
+
+      <!-- PDF EMBED SECTION -->
+      <div class="pdf-section" id="pdf-original">
+        <h3>📄 Original Presentation PDF</h3>
+        <p>
+          Access the complete original student seminar presentation below. This PDF contains all slides with 
+          detailed explanations of reinforcement learning concepts and vehicular autonomy applications.
+        </p>
+        <embed src="Student Seminar - VARLA.pdf" class="pdf-embed" type="application/pdf">
+        <div>
+          <p style="margin: 0; color: var(--text-dim); font-size: 0.85rem;">
+            If the PDF doesn't display above, you can <a class="pdf-link" href="Student Seminar - VARLA.pdf" target="_blank" download>download it here</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── LEARNING TYPES ───────────────────────────────────── -->
+    <section id="learning-types">
+      <h2>Machine Learning Paradigms</h2>
+
+      <p>
+        Machine learning is typically categorized into three fundamental paradigms, each suited to different problem types:
+      </p>
+
+      <h3 id="supervised">Supervised Learning</h3>
+
+      <div class="type-card" style="margin-bottom: 1.5rem;">
+        <div class="type-icon">📊</div>
+        <div class="type-name">Supervised Learning</div>
+        <p>
+          In supervised learning, the algorithm learns from labeled training data: pairs of (input, desired output).
+        </p>
+      </div>
+
+      <h4>Mechanism</h4>
+      <p>
+        The learner is provided with examples and their correct answers. The goal is to learn a function that maps 
+        inputs to outputs, minimizing prediction error on new, unseen data.
+      </p>
+
+      <h4>Key Characteristics</h4>
+      <ul>
+        <li><strong>Labeled Data Required:</strong> Must have ground-truth outputs for training</li>
+        <li><strong>Clear Feedback:</strong> Immediate error signal indicates correctness</li>
+        <li><strong>Static Targets:</strong> The "correct answer" doesn't change based on agent actions</li>
+        <li><strong>Passive Learning:</strong> The learner doesn't influence the data generation process</li>
+      </ul>
+
+      <h4>Examples</h4>
+      <ul>
+        <li><strong>Classification:</strong> Image recognition (cat vs. dog), email spam detection</li>
+        <li><strong>Regression:</strong> House price prediction, weather forecasting</li>
+        <li><strong>Object Detection:</strong> Identifying vehicles and pedestrians in autonomous driving</li>
+      </ul>
+
+      <h4>Why Not for Autonomous Driving?</h4>
+      <p>
+        While supervised learning is excellent for <em>perception</em> (detecting objects, reading signs), 
+        it's insufficient for <em>control</em> and <em>decision-making</em>:
+      </p>
+      <ul>
+        <li>Labeling all possible driving scenarios is infeasible</li>
+        <li>Optimal actions depend on context and cannot be predetermined</li>
+        <li>The "correct" behavior changes based on dynamic situations</li>
+      </ul>
+
+      <h3 id="unsupervised">Unsupervised Learning</h3>
+
+      <div class="type-card" style="margin-bottom: 1.5rem;">
+        <div class="type-icon">🔍</div>
+        <div class="type-name">Unsupervised Learning</div>
+        <p>
+          In unsupervised learning, the algorithm learns from unlabeled data to discover hidden structure or patterns.
+        </p>
+      </div>
+
+      <h4>Mechanism</h4>
+      <p>
+        The learner receives raw data without explicit feedback about correctness. The goal is to find meaningful patterns, 
+        clusters, or representations within the data.
+      </p>
+
+      <h4>Key Characteristics</h4>
+      <ul>
+        <li><strong>Unlabeled Data:</strong> No ground-truth outputs provided</li>
+        <li><strong>No Clear Feedback:</strong> No signal indicating whether discovered patterns are useful</li>
+        <li><strong>Pattern Discovery:</strong> Goal is to find structure, not predict specific outputs</li>
+        <li><strong>Exploratory Learning:</strong> Useful for exploratory data analysis and preprocessing</li>
+      </ul>
+
+      <h4>Examples</h4>
+      <ul>
+        <li><strong>Clustering:</strong> Customer segmentation, document grouping</li>
+        <li><strong>Dimensionality Reduction:</strong> Feature extraction, data visualization</li>
+        <li><strong>Anomaly Detection:</strong> Identifying unusual patterns or outliers</li>
+      </ul>
+
+      <h4>Why Not for Autonomous Driving?</h4>
+      <p>
+        Unsupervised learning discovers patterns but doesn't optimize for the goal of safe driving:
+      </p>
+      <ul>
+        <li>No mechanism to distinguish good behaviors from bad ones</li>
+        <li>No goal-directed learning toward specific objectives</li>
+        <li>Patterns discovered may be unrelated to driving performance</li>
+      </ul>
+
+      <h3 id="reinforcement">Reinforcement Learning</h3>
+
+      <div class="type-card" style="margin-bottom: 1.5rem;">
+        <div class="type-icon">🎮</div>
+        <div class="type-name">Reinforcement Learning</div>
+        <p>
+          In reinforcement learning, the algorithm learns by taking actions in an environment and receiving 
+          reward feedback for its behavior.
+        </p>
+      </div>
+
+      <h4>Mechanism</h4>
+      <p>
+        An <strong>agent</strong> interacts with an <strong>environment</strong> by observing its state and taking 
+        <strong>actions</strong>. For each action, the environment transitions to a new state and provides 
+        <strong>reward feedback</strong>. The agent learns a <strong>policy</strong> (strategy) that maximizes 
+        cumulative reward over time.
+      </p>
+
+      <h4>The RL Loop</h4>
+      <div class="diagram">
+        <p style="margin: 0;">
+          <strong>Agent observes state</strong><br>
+          ↓<br>
+          <strong>Agent takes action</strong><br>
+          ↓<br>
+          <strong>Environment transitions & provides reward</strong><br>
+          ↓<br>
+          <strong>Agent learns from reward signal</strong><br>
+          ↓<br>
+          (repeat)
+        </p>
+      </div>
+
+      <h4>Key Characteristics</h4>
+      <ul>
+        <li><strong>Reward-Based Learning:</strong> Success is defined by cumulative rewards</li>
+        <li><strong>Goal-Directed:</strong> Explicitly optimizes for specified objectives</li>
+        <li><strong>Trial-and-Error:</strong> Learns through experimentation and feedback</li>
+        <li><strong>Online Learning:</strong> Improves as it interacts with the environment</li>
+        <li><strong>Temporal Dependency:</strong> Current actions affect future states and rewards</li>
+      </ul>
+
+      <h4>Why Perfect for Autonomous Driving</h4>
+      <ul>
+        <li><strong>Natural Fit:</strong> Driving is fundamentally a sequential decision-making problem</li>
+        <li><strong>Goal Definition:</strong> Rewards can encode desired behaviors (safety, efficiency, comfort)</li>
+        <li><strong>Adaptability:</strong> Agents learn to adapt to novel situations through experience</li>
+        <li><strong>Safety Training:</strong> Simulation provides risk-free learning environment</li>
+      </ul>
+
+      <h4>Examples</h4>
+      <ul>
+        <li>Game playing (AlphaGo, Chess engines)</li>
+        <li>Robot control and navigation</li>
+        <li><strong>Autonomous vehicle driving</strong></li>
+        <li>Recommendation systems</li>
+        <li>Resource allocation and scheduling</li>
+      </ul>
+    </section>
+
+    <!-- ── RL FOUNDATIONS ────────────────────────────────────── -->
+    <section id="rl-foundations">
+      <h2>Foundations of Reinforcement Learning</h2>
+
+      <p>
+        Reinforcement learning is built upon rigorous mathematical frameworks that enable precise formulation 
+        and analysis of learning problems.
+      </p>
+
+      <h3 id="markov">Markov Decision Processes (MDPs)</h3>
+
+      <p>
+        An <strong>MDP</strong> is a mathematical model for sequential decision-making problems where outcomes are 
+        partially random and partially under the control of an agent.
+      </p>
+
+      <h4>Components of an MDP</h4>
+
+      <table>
+        <tr>
+          <th>Component</th>
+          <th>Notation</th>
+          <th>Definition</th>
+          <th>Driving Example</th>
+        </tr>
+        <tr>
+          <td><strong>States</strong></td>
+          <td><code>S</code></td>
+          <td>All possible situations the agent can be in</td>
+          <td>Vehicle position, velocity, nearby objects</td>
+        </tr>
+        <tr>
+          <td><strong>Actions</strong></td>
+          <td><code>A</code></td>
+          <td>Available choices the agent can make</td>
+          <td>Accelerate, brake, turn left/right</td>
+        </tr>
+        <tr>
+          <td><strong>Transitions</strong></td>
+          <td><code>P(s'|s,a)</code></td>
+          <td>Probability of reaching state s' from s via action a</td>
+          <td>Physics of vehicle motion, other drivers' responses</td>
+        </tr>
+        <tr>
+          <td><strong>Rewards</strong></td>
+          <td><code>R(s,a,s')</code></td>
+          <td>Immediate reward for transition s→a→s'</td>
+          <td>+1 for progress, -1000 for collision</td>
+        </tr>
+        <tr>
+          <td><strong>Discount Factor</strong></td>
+          <td><code>γ</code></td>
+          <td>Weight of future rewards (0≤γ≤1)</td>
+          <td>Typically 0.99 (prioritize near-term rewards)</td>
+        </tr>
+      </table>
+
+      <h4>The Markov Property</h4>
+
+      <p>
+        The critical assumption underlying MDPs is the <strong>Markov property</strong>: the future depends only on 
+        the current state, not on how we reached that state. Mathematically:
+      </p>
+
+      <div class="equation">
+        P(s_{t+1} | s_t, a_t, s_{t-1}, a_{t-1}, ...) = P(s_{t+1} | s_t, a_t)
+      </div>
+
+      <p>
+        This assumption enables tractable computation but must be carefully validated. In autonomous driving, 
+        the state representation must capture sufficient context (vehicle velocity history, road curvature ahead) 
+        to satisfy the Markov property.
+      </p>
+
+      <h3 id="value-policy">Value Functions & Policies</h3>
+
+      <h4>Policies</h4>
+
+      <p>
+        A <strong>policy</strong> π is a mapping from states to actions, defining the agent's behavior:
+      </p>
+
+      <div class="equation">
+        π(a | s) = Probability of taking action a in state s<br>
+        (deterministic policy: π(s) = specific action)
+      </div>
+
+      <p>
+        The goal of RL is to find an <strong>optimal policy π*</strong> that maximizes cumulative rewards.
+      </p>
+
+      <h4>Value Functions</h4>
+
+      <p>
+        Value functions estimate the expected cumulative reward (return) from a state or state-action pair. 
+        Two types are fundamental:
+      </p>
+
+      <h4>State Value Function V(s)</h4>
+
+      <p>
+        The expected return when starting from state s and following policy π:
+      </p>
+
+      <div class="equation">
+        V^π(s) = E[R_t | S_t = s] = E[r_t + γr_{t+1} + γ²r_{t+2} + ... | S_t = s]
+      </div>
+
+      <p>
+        In autonomous driving, V(s) estimates "how good is this driving situation?" A state with clear road ahead 
+        and no obstacles has higher value than a state approaching a red light with pedestrians present.
+      </p>
+
+      <h4>Action-Value Function Q(s,a)</h4>
+
+      <p>
+        The expected return when taking action a in state s, then following policy π:
+      </p>
+
+      <div class="equation">
+        Q^π(s,a) = E[R_t | S_t = s, A_t = a] = E[r_t + γV^π(s_{t+1})]
+      </div>
+
+      <p>
+        Q-values are central to many RL algorithms. Q(s, "accelerate") represents the value of accelerating 
+        in the current state, while Q(s, "brake") represents the value of braking.
+      </p>
+
+      <h4>The Bellman Equation</h4>
+
+      <p>
+        The <strong>Bellman equation</strong> is a fundamental recursion expressing the relationship between 
+        a state's value and the values of its successor states:
+      </p>
+
+      <div class="equation">
+        V^π(s) = Σ_a π(a|s) Σ_{s',r} P(s',r|s,a) [r + γV^π(s')]
+      </div>
+
+      <p>
+        This elegant equation encodes that the value of a state equals the immediate reward plus the discounted 
+        value of the next state. It forms the basis for computing optimal policies.
+      </p>
+
+      <h4>Optimal Value & Policy</h4>
+
+      <p>
+        The <strong>optimal value function</strong> V*(s) gives the maximum possible value from any state:
+      </p>
+
+      <div class="equation">
+        V*(s) = max_π V^π(s)
+      </div>
+
+      <p>
+        The <strong>optimal policy</strong> π* is the policy that achieves these maximum values. It can be 
+        recovered from the optimal Q-function:
+      </p>
+
+      <div class="equation">
+        π*(s) = argmax_a Q*(s,a)
+      </div>
+
+      <p>
+        In autonomous driving, the optimal policy would be the strategy that maximizes expected safety and efficiency 
+        from any state.
+      </p>
+    </section>
+
+    <!-- ── ALGORITHMS ────────────────────────────────────────── -->
+    <section id="algorithms">
+      <h2>Reinforcement Learning Algorithms</h2>
+
+      <p>
+        Numerous algorithms exist for solving MDPs and finding optimal policies. They differ in computational 
+        efficiency, convergence properties, and applicability to different problem structures.
+      </p>
+
+      <h3 id="mcts">Monte Carlo Tree Search (MCTS)</h3>
+
+      <div class="algo-card" style="margin-bottom: 1.5rem;">
+        <div class="algo-name">🌳 Monte Carlo Tree Search</div>
+        <p class="algo-desc">
+          Builds a tree of possible futures by repeated simulation from the current state.
+        </p>
+        <span class="algo-badge">Simulation-based</span>
+        <span class="algo-badge">Planning</span>
+      </div>
+
+      <h4>How It Works</h4>
+      <p>
+        MCTS repeatedly simulates episodes (rollouts) from the current state to terminal states, collecting actual 
+        rewards. It uses these simulation results to estimate state values and guide exploration toward promising actions.
+      </p>
+
+      <h4>Algorithm Loop</h4>
+      <ol>
+        <li><strong>Selection:</strong> Traverse the tree using exploration strategy (e.g., UCB)</li>
+        <li><strong>Expansion:</strong> Add new nodes for unexplored actions</li>
+        <li><strong>Simulation:</strong> Run random rollout from expanded node to terminal state</li>
+        <li><strong>Backup:</strong> Update statistics back along the tree</li>
+        <li><strong>Repeat:</strong> Continue until time/computation budget exhausted</li>
+      </ol>
+
+      <h4>Advantages</h4>
+      <ul>
+        <li>No learning needed; works with just simulator access</li>
+        <li>Handles stochastic environments naturally</li>
+        <li>Can find good policies quickly with sufficient computation</li>
+      </ul>
+
+      <h4>Disadvantages</h4>
+      <ul>
+        <li>Computationally expensive (requires many simulations)</li>
+        <li>Doesn't learn generalizable policies (must recompute for new state)</li>
+        <li>Poor performance with large state/action spaces</li>
+        <li>Used in AlphaGo but less practical for continuous control</li>
+      </ul>
+
+      <h3 id="q-learning">Q-Learning</h3>
+
+      <div class="algo-card" style="margin-bottom: 1.5rem;">
+        <div class="algo-name">📈 Q-Learning</div>
+        <p class="algo-desc">
+          Learns action-value (Q) function through temporal-difference updates.
+        </p>
+        <span class="algo-badge">Value-based</span>
+        <span class="algo-badge">Model-free</span>
+        <span class="algo-badge">Tabular</span>
+      </div>
+
+      <h4>The Q-Learning Update Rule</h4>
+
+      <p>
+        Q-learning updates Q-values based on observed transitions using:
+      </p>
+
+      <div class="equation">
+        Q(s,a) ← Q(s,a) + α[r + γ max_{a'} Q(s',a') - Q(s,a)]
+      </div>
+
+      <p>
+        Here:
+      </p>
+      <ul>
+        <li><strong>α:</strong> Learning rate (0 < α ≤ 1) controlling update magnitude</li>
+        <li><strong>r:</strong> Observed immediate reward</li>
+        <li><strong>γ:</strong> Discount factor weighting future returns</li>
+        <li><strong>max_{a'} Q(s',a'):</strong> Best expected future value (bootstrapping)</li>
+      </ul>
+
+      <h4>Algorithm Loop</h4>
+      <ol>
+        <li>Initialize Q-table (all values = 0)</li>
+        <li>For each episode:
+          <ol style="margin-top: 0.3rem;">
+            <li>Reset to initial state</li>
+            <li>While not terminal:
+              <ol style="margin-top: 0.3rem;">
+                <li>Select action (ε-greedy: exploit best action with prob 1-ε, explore randomly with prob ε)</li>
+                <li>Execute action, observe (s', r)</li>
+                <li>Update: Q(s,a) ← Q(s,a) + α[r + γ max_{a'} Q(s',a') - Q(s,a)]</li>
+                <li>Set s ← s'</li>
+              </ol>
+            </li>
+          </ol>
+        </li>
+      </ol>
+
+      <h4>Advantages</h4>
+      <ul>
+        <li>Simple to implement and understand</li>
+        <li>Guaranteed convergence (with appropriate learning rates)</li>
+        <li>Off-policy (learns from any behavior policy)</li>
+        <li>Sample efficient for discrete problems</li>
+      </ul>
+
+      <h4>Disadvantages</h4>
+      <ul>
+        <li><strong>Scalability:</strong> Infeasible for large/continuous state-action spaces</li>
+        <li><strong>Cannot use function approximation directly:</strong> Tabular Q-function doesn't scale</li>
+        <li><strong>Limited applicability:</strong> Requires discretized states and actions</li>
+        <li><strong>Not suitable for autonomous driving</strong> with continuous control</li>
+      </ul>
+
+      <h3 id="deep-rl">Deep Reinforcement Learning Methods</h3>
+
+      <p>
+        To handle the high-dimensional observations and continuous control spaces of autonomous driving, 
+        we must combine Q-learning ideas with <strong>deep neural networks</strong>.
+      </p>
+
+      <h4>Deep Q-Networks (DQN)</h4>
+
+      <div class="algo-card" style="margin-bottom: 1rem;">
+        <div class="algo-name">🧠 Deep Q-Networks (DQN)</div>
+        <p class="algo-desc">
+          Uses neural network to approximate Q-function: Q(s,a) ≈ Network(s,a)
+        </p>
+        <span class="algo-badge">Value-based</span>
+        <span class="algo-badge">Deep learning</span>
+        <span class="algo-badge">Discrete actions</span>
+      </div>
+
+      <h4>Key Innovations</h4>
+      <ul>
+        <li><strong>Experience Replay:</strong> Store transitions in memory buffer, sample randomly for training. Breaks correlation between consecutive samples.</li>
+        <li><strong>Target Network:</strong> Maintain separate "target" network to compute bootstrapping targets, updated periodically. Stabilizes learning.</li>
+      </ul>
+
+      <h4>Why This Matters</h4>
+      <p>
+        Standard Q-learning with neural networks is unstable (moving target problem). DQN's innovations make deep Q-learning practical.
+      </p>
+
+      <h4>Limitations for Autonomous Driving</h4>
+      <p>
+        DQN is designed for <strong>discrete action spaces</strong> (jump/stay for Atari games). 
+        Autonomous driving requires <strong>continuous</strong> control (throttle ∈ [0,1], steering angle ∈ [-π/2, π/2]).
+      </p>
+
+      <h4>Policy Gradient Methods</h4>
+
+      <div class="algo-card" style="margin-bottom: 1rem;">
+        <div class="algo-name">🎯 Policy Gradient Methods</div>
+        <p class="algo-desc">
+          Directly optimize policy parameters by gradient ascent on expected return.
+        </p>
+        <span class="algo-badge">Policy-based</span>
+        <span class="algo-badge">Continuous control</span>
+        <span class="algo-badge">On-policy</span>
+      </div>
+
+      <h4>Core Idea</h4>
+
+      <p>
+        Instead of estimating value functions, directly parameterize policy θ and optimize:
+      </p>
+
+      <div class="equation">
+        ∇_θ J(θ) = E[∇_θ log π_θ(a|s) Q^π(s,a)]
+      </div>
+
+      <p>
+        This gradient points in the direction of increasing expected return. We update:
+      </p>
+
+      <div class="equation">
+        θ ← θ + α ∇_θ J(θ)
+      </div>
+
+      <h4>Advantages</h4>
+      <ul>
+        <li>Natural for continuous control</li>
+        <li>Can directly optimize non-differentiable objectives</li>
+        <li>Often more stable than value-based methods</li>
+        <li>Suitable for autonomous driving control</li>
+      </ul>
+
+      <h4>Actor-Critic Methods</h4>
+
+      <div class="algo-card" style="margin-bottom: 1rem;">
+        <div class="algo-name">🎭 Actor-Critic</div>
+        <p class="algo-desc">
+          Combines policy gradient (actor) with value function (critic) for variance reduction.
+        </p>
+        <span class="algo-badge">Hybrid approach</span>
+        <span class="algo-badge">Low variance</span>
+        <span class="algo-badge">Continuous control</span>
+      </div>
+
+      <h4>Architecture</h4>
+      <ul>
+        <li><strong>Actor:</strong> Policy network π(a|s) outputting action distribution</li>
+        <li><strong>Critic:</strong> Value network V(s) estimating state value</li>
+      </ul>
+
+      <h4>Training Loop</h4>
+      <ol>
+        <li>Actor takes action based on current policy</li>
+        <li>Critic estimates advantage: A(s,a) = r + γV(s') - V(s)</li>
+        <li>Update actor to increase probability of high-advantage actions</li>
+        <li>Update critic to accurately predict values</li>
+      </ol>
+
+      <h4>Why This Works</h4>
+      <p>
+        Using the critic to baseline rewards reduces variance, making learning more stable. This is crucial for 
+        sample-efficient learning in complex domains like autonomous driving.
+      </p>
+
+      <h4>Proximal Policy Optimization (PPO)</h4>
+
+      <div class="algo-card" style="margin-bottom: 1rem;">
+        <div class="algo-name">🚀 Proximal Policy Optimization (PPO)</div>
+        <p class="algo-desc">
+          State-of-the-art policy gradient method balancing stability and sample efficiency.
+        </p>
+        <span class="algo-badge">Policy-based</span>
+        <span class="algo-badge">Sample-efficient</span>
+        <span class="algo-badge">Stable</span>
+      </div>
+
+      <h4>Key Innovation</h4>
+
+      <p>
+        PPO introduces a <strong>clipped objective</strong> preventing large policy updates:
+      </p>
+
+      <div class="equation">
+        L^{CLIP}(θ) = E[min(r_t(θ)Â_t, clip(r_t(θ), 1-ε, 1+ε)Â_t)]
+      </div>
+
+      <p>
+        This prevents the new policy from deviating too far from old policy (trust region constraint), 
+        making learning stable while allowing large updates when beneficial.
+      </p>
+
+      <h4>Why PPO for Autonomous Driving?</h4>
+      <ul>
+        <li>Handles continuous action spaces (steering, throttle)</li>
+        <li>Sample efficient (learns from fewer interactions)</li>
+        <li>Stable training (important for safety-critical tasks)</li>
+        <li>Achieves good performance with reasonable compute</li>
+      </ul>
+
+      <h4>Algorithm Comparison</h4>
+
+      <table style="margin: 1.5rem 0;">
+        <tr>
+          <th>Algorithm</th>
+          <th>Type</th>
+          <th>Action Space</th>
+          <th>Convergence</th>
+          <th>Sample Efficiency</th>
+          <th>Stability</th>
+        </tr>
+        <tr>
+          <td>Q-Learning</td>
+          <td>Value-based</td>
+          <td>Discrete</td>
+          <td>Guaranteed</td>
+          <td>High</td>
+          <td>Stable</td>
+        </tr>
+        <tr>
+          <td>DQN</td>
+          <td>Value-based</td>
+          <td>Discrete</td>
+          <td>Approx.</td>
+          <td>Medium</td>
+          <td>Moderate</td>
+        </tr>
+        <tr>
+          <td>Policy Gradient</td>
+          <td>Policy-based</td>
+          <td>Continuous</td>
+          <td>Approx.</td>
+          <td>Low-Medium</td>
+          <td>Can be unstable</td>
+        </tr>
+        <tr>
+          <td>Actor-Critic</td>
+          <td>Hybrid</td>
+          <td>Continuous</td>
+          <td>Approx.</td>
+          <td>Medium</td>
+          <td>Good</td>
+        </tr>
+        <tr>
+          <td><strong>PPO</strong></td>
+          <td><strong>Policy-based</strong></td>
+          <td><strong>Continuous</strong></td>
+          <td><strong>Approx.</strong></td>
+          <td><strong>High</strong></td>
+          <td><strong>Excellent</strong></td>
+        </tr>
+      </table>
+
+      <p>
+        <strong>For autonomous driving, PPO and related algorithms (TRPO, SAC, TD3) are preferred</strong> 
+        because they handle continuous control, are sample-efficient, and provide stable learning.
+      </p>
+    </section>
+
+    <!-- ── VEHICULAR AUTONOMY ────────────────────────────────– -->
+    <section id="vehicular">
+      <h2>RL for Vehicular Autonomy</h2>
+
+      <h3>The System Architecture</h3>
+
+      <p>
+        Autonomous vehicle systems combine multiple subsystems working in concert:
+      </p>
+
+      <div class="diagram">
+        <h4 style="margin-top: 0; color: var(--accent);">Autonomous Driving Stack</h4>
+        <p>
+          <strong>Sensors:</strong> Cameras, LiDAR, RADAR<br>
+          ↓<br>
+          <strong>Perception:</strong> Object detection, tracking, scene understanding<br>
+          ↓<br>
+          <strong>Localization:</strong> GPS, IMU, map matching<br>
+          ↓<br>
+          <strong>Planning:</strong> Route planning, trajectory generation<br>
+          ↓<br>
+          <strong>Control:</strong> Steering, throttle, braking (← RL agent optimizes this)<br>
+          ↓<br>
+          <strong>Actuators:</strong> Motors, hydraulics controlling vehicle dynamics
+        </p>
+      </div>
+
+      <h3>RL's Role in Autonomous Driving</h3>
+
+      <p>
+        Rather than hand-coding control strategies, we can use RL to learn control policies:
+      </p>
+
+      <h4>Traditional Approach (Rule-Based)</h4>
+      <ul>
+        <li>IF vehicle ahead → reduce speed</li>
+        <li>IF light is red → start braking</li>
+        <li>IF lane is wide → center vehicle</li>
+        <li>Etc. (thousands of rules)</li>
+      </ul>
+
+      <p>
+        <strong>Problem:</strong> Brittle, doesn't handle novel situations, expensive to maintain.
+      </p>
+
+      <h4>RL Approach (Learning-Based)</h4>
+      <ul>
+        <li>Define reward function (safe, efficient, comfortable driving)</li>
+        <li>Run training in simulation</li>
+        <li>Agent learns control strategy automatically</li>
+        <li>Strategy generalizes to new scenarios</li>
+      </ul>
+
+      <p>
+        <strong>Advantage:</strong> Adaptive, generalizable, learns from experience.
+      </p>
+
+      <h3 id="sim-to-real">Sim-to-Real Transfer</h3>
+
+      <p>
+        A critical challenge is <strong>reality gap</strong>—differences between simulation and real world:
+      </p>
+
+      <h4>Sources of Reality Gap</h4>
+
+      <div class="table-wrap">
+        <table>
+          <tr>
+            <th>Aspect</th>
+            <th>Simulation</th>
+            <th>Reality</th>
+            <th>Impact</th>
+          </tr>
+          <tr>
+            <td><strong>Physics</strong></td>
+            <td>Idealized models</td>
+            <td>Complex real dynamics</td>
+            <td>Control not transferable</td>
+          </tr>
+          <tr>
+            <td><strong>Sensors</strong></td>
+            <td>Perfect/low-noise</td>
+            <td>Real sensor noise</td>
+            <td>Perception errors not seen in training</td>
+          </tr>
+          <tr>
+            <td><strong>Graphics</strong></td>
+            <td>Stylized rendering</td>
+            <td>Photorealistic scenes</td>
+            <td>Visual perception trained on wrong data</td>
+          </tr>
+          <tr>
+            <td><strong>Traffic</strong></td>
+            <td>Scripted/probabilistic</td>
+            <td>Human unpredictable behavior</td>
+            <td>Doesn't generalize to real drivers</td>
+          </tr>
+          <tr>
+            <td><strong>Weather</strong></td>
+            <td>Discrete presets</td>
+            <td>Continuous variation</td>
+            <td>Limited generalization</td>
+          </tr>
+        </table>
+      </div>
+
+      <h4>Strategies to Bridge the Gap</h4>
+
+      <h4>Domain Randomization</h4>
+      <p>
+        Train on diverse simulated environments with randomized parameters (lighting, textures, traffic behavior) 
+        to increase robustness and generalization.
+      </p>
+
+      <h4>System Identification</h4>
+      <p>
+        Learn the vehicle's actual dynamics and sensor characteristics, then retrain or fine-tune agents with 
+        these real parameters.
+      </p>
+
+      <h4>Transfer Learning</h4>
+      <p>
+        Train on simulation, then use the learned policy as initialization for real-world training with reduced learning rates.
+      </p>
+
+      <h4>Simulation Fidelity</h4>
+      <p>
+        Continuously improve simulator accuracy through empirical validation against real-world data 
+        (ground truth vehicle trajectories, sensor outputs).
+      </p>
+
+      <h3 id="applications">Practical Applications & Validation</h3>
+
+      <h4>CARLA Simulation Platform</h4>
+
+      <p>
+        <strong>CARLA</strong> (Car Learning to Act) is an open-source simulator widely used for autonomous driving 
+        research, including LANCER development.
+      </p>
+
+      <h4>Capabilities</h4>
+      <ul>
+        <li><strong>Multi-modal sensors:</strong> RGB cameras, LIDAR, RADAR, depth sensors</li>
+        <li><strong>Diverse environments:</strong> Multiple towns, roads, weather conditions</li>
+        <li><strong>Traffic scenarios:</strong> Parametric traffic generation</li>
+        <li><strong>High-quality graphics:</strong> Photorealistic rendering for visual perception</li>
+        <li><strong>Python API:</strong> Easy integration with RL frameworks (RLlib, Stable-Baselines, etc.)</li>
+      </ul>
+
+      <h4>Training in CARLA</h4>
+
+      <p>
+        A typical LANCER training setup involves:
+      </p>
+
+      <ol>
+        <li><strong>Environment Definition:</strong> Create CARLA scenario (routes, traffic, weather)</li>
+        <li><strong>RL Agent Setup:</strong> Initialize policy network with PPO/SAC algorithm</li>
+        <li><strong>Reward Function:</strong> Define rewards for progress, safety, comfort</li>
+        <li><strong>Training Loop:</strong> Collect experience through parallel simulation instances</li>
+        <li><strong>Validation:</strong> Test agent on held-out scenarios</li>
+        <li><strong>Analysis:</strong> Evaluate safety, efficiency, and generalization</li>
+      </ol>
+
+      <h4>Metrics for Evaluation</h4>
+
+      <p>
+        Autonomous driving agents must be evaluated across multiple dimensions:
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <tr>
+            <th>Metric</th>
+            <th>Description</th>
+            <th>Target</th>
+          </tr>
+          <tr>
+            <td><strong>Success Rate</strong></td>
+            <td>% of routes completed without collision</td>
+            <td>&gt; 95%</td>
+          </tr>
+          <tr>
+            <td><strong>Average Speed</strong></td>
+            <td>Mean velocity while driving</td>
+            <td>~ 40-60 km/h (urban)</td>
+          </tr>
+          <tr>
+            <td><strong>Efficiency</strong></td>
+            <td>Time to destination</td>
+            <td>Near optimal path</td>
+          </tr>
+          <tr>
+            <td><strong>Comfort</strong></td>
+            <td>Acceleration/jerk (passenger experience)</td>
+            <td>&lt; 0.5 m/s² mean jerk</td>
+          </tr>
+          <tr>
+            <td><strong>Infraction Count</strong></td>
+            <td>Traffic rule violations (speeding, red lights)</td>
+            <td>0 violations</td>
+          </tr>
+          <tr>
+            <td><strong>Generalization</strong></td>
+            <td>Performance on unseen scenarios</td>
+            <td>&gt; 80% of training performance</td>
+          </tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── CHALLENGES & FUTURE ───────────────────────────────– -->
+    <section>
+      <h2>Open Challenges & Future Directions</h2>
+
+      <h3>Technical Challenges</h3>
+
+      <div class="callout warn">
+        <p class="callout-title">🔴 Critical Research Gaps</p>
+        <ul style="margin: 0.5rem 0 0 0; padding-left: 1.5rem;">
+          <li><strong>Long-Tail Robustness:</strong> Edge cases and rare scenarios remain difficult to handle</li>
+          <li><strong>Interpretability:</strong> Deep RL policies are often black boxes; understanding decisions is challenging</li>
+          <li><strong>Safety Guarantees:</strong> Formal verification of safety properties is limited</li>
+          <li><strong>Computational Efficiency:</strong> Real-time inference on embedded vehicle hardware</li>
+          <li><strong>Data Efficiency:</strong> RL requires extensive training data; reducing sample complexity is critical</li>
+        </ul>
+      </div>
+
+      <h3>Sim-to-Real Gap</h3>
+
+      <p>
+        Bridging simulation and reality remains the biggest barrier to real-world deployment. 
+        Domain randomization, system identification, and continued simulator improvements are essential.
+      </p>
+
+      <h3>Safety & Verification</h3>
+
+      <p>
+        Before deploying learning-based agents in safety-critical autonomous vehicles, we need:
+      </p>
+
+      <ul>
+        <li>Formal safety guarantees</li>
+        <li>Adversarial robustness against sensor attacks</li>
+        <li>Comprehensive edge-case testing</li>
+        <li>Fail-safe behavior when encountering unknown situations</li>
+      </ul>
+
+      <h3>The LANCER Solution</h3>
+
+      <p>
+        The LANCER project addresses these challenges through:
+      </p>
+
+      <div class="callout success">
+        <p class="callout-title">✓ LANCER Approach</p>
+        <ul style="margin: 0.5rem 0 0 0; padding-left: 1.5rem;">
+          <li><strong>Safe RL Techniques:</strong> Constrained optimization for safety</li>
+          <li><strong>High-Fidelity Simulation:</strong> CARLA with careful physics and sensor modeling</li>
+          <li><strong>Adaptive Learning:</strong> Agents that generalize to diverse scenarios</li>
+          <li><strong>Rigorous Validation:</strong> Comprehensive testing across scenarios</li>
+          <li><strong>Research Integration:</strong> Combining latest RL algorithms with autonomous driving knowledge</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ── CONCLUSION ────────────────────────────────────────– -->
+    <section>
+      <h2>Conclusion: RL as a Paradigm for Autonomous Driving</h2>
+
+      <p>
+        Reinforcement learning represents a fundamental shift in how we approach autonomous vehicle control. 
+        Rather than manually programming thousands of decision rules, RL enables agents to learn adaptive driving 
+        behaviors from experience.
+      </p>
+
+      <h3>Key Takeaways</h3>
+
+      <ul>
+        <li><strong>Three Learning Paradigms:</strong> Supervised learning excels at perception, unsupervised at discovery, 
+          but only reinforcement learning naturally handles sequential decision-making under uncertainty</li>
+
+        <li><strong>Mathematical Foundations:</strong> MDPs, Bellman equations, and value functions provide rigorous 
+          framework for formulating and solving autonomous driving as an optimization problem</li>
+
+        <li><strong>Algorithm Evolution:</strong> From Q-learning to deep RL to modern methods like PPO, continuous 
+          improvement in algorithms enables tackling increasingly complex control problems</li>
+
+        <li><strong>RL for Continuous Control:</strong> Policy-based methods (especially PPO, SAC, TRPO) are well-suited 
+          for continuous steering and throttle control required in autonomous vehicles</li>
+
+        <li><strong>Simulation is Critical:</strong> High-fidelity simulators like CARLA enable safe, efficient training 
+          and testing before real-world deployment</li>
+
+        <li><strong>Sim-to-Real Transfer:</strong> Bridging the gap between simulation and reality remains a key challenge 
+          requiring domain randomization, system identification, and continuous refinement</li>
+
+        <li><strong>Research Opportunities Abound:</strong> Safety, interpretability, efficiency, and robustness are all 
+          active research frontiers where RL can make substantial contributions</li>
+      </ul>
+
+      <h3>The LANCER Vision</h3>
+
+      <p>
+        By combining state-of-the-art RL algorithms with rigorous simulation and validation, 
+        <strong>LANCER demonstrates that learning-based approaches can achieve safe, adaptive autonomous driving 
+        in complex environments</strong>—potentially outperforming purely rule-based systems in generality and adaptability.
+      </p>
+
+      <p>
+        The path from research to deployment remains challenging, but the convergence of RL advances, 
+        improved simulators, and growing computational resources makes this goal increasingly achievable.
+      </p>
+
+      <div class="callout success">
+        <p class="callout-title">💡 The Future of Autonomous Driving</p>
+        <p>
+          The next generation of autonomous vehicles will likely combine hybrid approaches: rule-based systems 
+          for critical safety functions, supervised learning for perception, and reinforcement learning for 
+          adaptive decision-making in complex, uncertain driving scenarios.
+        </p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <p style="font-weight:600;color:#c9d1d9;margin-bottom:.5rem;">Reinforcement Learning for Vehicular Autonomy</p>
+  <p>Mathematical foundations, algorithms, and practical applications of RL in autonomous driving.</p>
+  <p style="margin-top:.5rem;">
+    This comprehensive article covers machine learning paradigms, reinforcement learning theory and algorithms, 
+    and their application to autonomous vehicle control with emphasis on the LANCER research initiative.
+  </p>
+  <p style="margin-top:.5rem;">
+    LANCER is part of the postdoctoral project of Dr. Swarnendu Ghosh, University of Ljubljana, co-funded by the 
+    European Union's Horizon Europe research and innovation program under grant agreement No. 101081355 – SMASH.
+  </p>
+</footer>
+
+</body>
+</html>

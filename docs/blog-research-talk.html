@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LANCER — Autonomous Vehicles in Complex Environments</title>
+  <style>
+    :root {
+      --bg:        #0d1117;
+      --surface:   #161b22;
+      --border:    #30363d;
+      --accent:    #58a6ff;
+      --accent2:   #3fb950;
+      --text:      #c9d1d9;
+      --text-dim:  #8b949e;
+      --code-bg:   #1f2937;
+      --tag-bg:    #1c3040;
+      --warning:   #d29922;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    /* ── TOP NAV ──────────────────────────────────────────────── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      padding: 0 2rem;
+      height: 52px;
+    }
+    nav .brand {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #fff;
+      text-decoration: none;
+      letter-spacing: .5px;
+    }
+    nav a {
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 0.875rem;
+      transition: color .15s;
+    }
+    nav a:hover, nav a.active { color: var(--accent); }
+
+    /* ── PAGE LAYOUT ──────────────────────────────────────────── */
+    .layout {
+      display: flex;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      gap: 2.5rem;
+    }
+
+    /* ── SIDEBAR ──────────────────────────────────────────────── */
+    aside {
+      width: 220px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 68px;
+      align-self: flex-start;
+      max-height: calc(100vh - 80px);
+      overflow-y: auto;
+    }
+    aside ul { list-style: none; }
+    aside li { margin: 0; }
+    aside a {
+      display: block;
+      padding: 5px 10px;
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 0.8rem;
+      border-left: 2px solid transparent;
+      transition: all .15s;
+    }
+    aside a:hover { color: var(--text); border-color: var(--border); }
+    aside .toc-h2 { font-weight: 600; color: var(--text); margin-top: .75rem; padding-left: 0; border-left: none; font-size: .8rem; }
+    aside .toc-h3 { padding-left: 14px; }
+
+    /* ── MAIN CONTENT ─────────────────────────────────────────── */
+    main { flex: 1; min-width: 0; }
+
+    section { margin-bottom: 3.5rem; }
+
+    h1 { font-size: 2rem; color: #fff; margin-bottom: .4rem; }
+    h2 {
+      font-size: 1.25rem;
+      color: #fff;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: .4rem;
+      margin-bottom: 1.25rem;
+      margin-top: 2.5rem;
+    }
+    h3 { font-size: 1rem; color: var(--accent); margin: 1.25rem 0 .6rem; }
+    h4 { font-size: 0.9rem; color: var(--text); margin: 1rem 0 .4rem; }
+    p { margin-bottom: .9rem; color: var(--text); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    strong { color: #fff; }
+
+    .subtitle { color: var(--text-dim); font-size: .95rem; margin-bottom: 1.5rem; }
+
+    /* badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 12px;
+      font-size: .7rem;
+      font-weight: 600;
+      background: var(--tag-bg);
+      color: var(--accent);
+      margin-left: .4rem;
+      vertical-align: middle;
+      border: 1px solid #1e3a5f;
+    }
+    .badge.green { background: #0d2318; color: var(--accent2); border-color: #1a4a2e; }
+
+    /* ── CODE BLOCKS ──────────────────────────────────────────── */
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      overflow-x: auto;
+      margin: .75rem 0 1.25rem;
+      font-size: .82rem;
+      line-height: 1.6;
+    }
+    code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: .82rem;
+    }
+    p code, li code, td code {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      color: #e8b88a;
+    }
+
+    /* ── TABLES ───────────────────────────────────────────────── */
+    .table-wrap { overflow-x: auto; margin: .75rem 0 1.5rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .85rem;
+    }
+    th {
+      background: var(--surface);
+      color: var(--text-dim);
+      text-align: left;
+      padding: 8px 12px;
+      font-weight: 600;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,.03); }
+
+    /* ── CALLOUTS ─────────────────────────────────────────────── */
+    .callout {
+      border-left: 3px solid var(--accent);
+      background: #0d1f33;
+      border-radius: 0 6px 6px 0;
+      padding: .75rem 1rem;
+      margin: 1rem 0 1.5rem;
+      font-size: .875rem;
+    }
+    .callout.warn {
+      border-color: var(--warning);
+      background: #1e1700;
+    }
+    .callout.success {
+      border-color: var(--accent2);
+      background: #0d2318;
+    }
+    .callout p { margin: 0; color: var(--text); }
+    .callout-title { font-weight: 700; margin-bottom: .25rem; }
+    .callout.warn .callout-title { color: var(--warning); }
+    .callout .callout-title { color: var(--accent); }
+    .callout.success .callout-title { color: var(--accent2); }
+
+    /* ── LIST STYLES ──────────────────────────────────────────– */
+    ul, ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    li { margin-bottom: .4rem; }
+
+    /* ── GRID DIAGRAMS ────────────────────────────────────────– */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+      text-align: center;
+    }
+
+    .sae-levels {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    .level-box {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .level-box.active {
+      border-color: var(--accent);
+      background: rgba(88, 166, 255, 0.1);
+    }
+
+    .level-number {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: .4rem;
+    }
+
+    .level-name {
+      font-weight: 600;
+      color: #fff;
+      font-size: .85rem;
+      margin-bottom: .4rem;
+    }
+
+    .level-desc {
+      font-size: .75rem;
+      color: var(--text-dim);
+      line-height: 1.4;
+    }
+
+    .sensor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin: 1.5rem 0;
+    }
+
+    .sensor-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+    }
+
+    .sensor-icon {
+      font-size: 2rem;
+      margin-bottom: .5rem;
+    }
+
+    .sensor-title {
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: .4rem;
+    }
+
+    .opportunities-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    .opp-card {
+      background: var(--surface);
+      border-left: 3px solid var(--accent2);
+      border-radius: 4px;
+      padding: 1rem;
+    }
+
+    .opp-card.threat {
+      border-left-color: #f85149;
+    }
+
+    .opp-card.challenge {
+      border-left-color: var(--warning);
+    }
+
+    /* ── FOOTER ───────────────────────────────────────────────– */
+    footer {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 2rem;
+      font-size: .8rem;
+      color: var(--text-dim);
+    }
+    footer p { margin-bottom: .4rem; line-height: 1.6; max-width: 860px; margin-left: auto; margin-right: auto; }
+
+    /* ── PDF VIEWER ───────────────────────────────────────────– */
+    .pdf-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .pdf-section h3 {
+      margin-top: 0;
+    }
+
+    .pdf-embed {
+      width: 100%;
+      height: 600px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin: 1rem 0;
+    }
+
+    .pdf-link {
+      display: inline-block;
+      background: var(--accent);
+      color: #000;
+      padding: 8px 16px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      margin-top: 0.5rem;
+    }
+
+    .pdf-link:hover {
+      opacity: 0.9;
+    }
+
+    @media (max-width: 900px) {
+      aside { display: none; }
+      .layout { padding: 1.25rem 1rem; }
+      .pdf-embed { height: 400px; }
+    }
+
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ─────────────────────────────────────────────────────── -->
+<nav>
+  <a class="brand" href="index.html">LANCER</a>
+  <a href="index.html">Home</a>
+  <a href="blog-research-talk.html" class="active">Research Talk</a>
+  <a href="blog-student-seminar.html">Student Seminar</a>
+  <a href="data-collection-api.html">Data Collection API</a>
+</nav>
+
+<!-- ── LAYOUT ──────────────────────────────────────────────────── -->
+<div class="layout">
+
+  <!-- sidebar TOC -->
+  <aside>
+    <ul>
+      <li><a class="toc-h2" href="#overview">Overview</a></li>
+      <li><a class="toc-h3" href="#pdf-original">Original PDF</a></li>
+      <li><a class="toc-h2" href="#transportation">Transportation Landscape</a></li>
+      <li><a class="toc-h2" href="#sae-framework">SAE Automation Levels</a></li>
+      <li><a class="toc-h3" href="#level-definitions">Level Definitions</a></li>
+      <li><a class="toc-h2" href="#sensor-fusion">Sensor Fusion Architecture</a></li>
+      <li><a class="toc-h3" href="#lidar">LiDAR Systems</a></li>
+      <li><a class="toc-h3" href="#cameras">Camera Systems</a></li>
+      <li><a class="toc-h3" href="#radar">RADAR Systems</a></li>
+      <li><a class="toc-h2" href="#landscape">Market & Technical Landscape</a></li>
+      <li><a class="toc-h3" href="#gaps">Research Gaps</a></li>
+      <li><a class="toc-h3" href="#opportunities">Opportunities</a></li>
+      <li><a class="toc-h3" href="#threats">Threats & Challenges</a></li>
+      <li><a class="toc-h2" href="#infrastructure">Existing Infrastructure</a></li>
+      <li><a class="toc-h2" href="#lancer">LANCER Project</a></li>
+      <li><a class="toc-h3" href="#rl-approach">RL-Based Approach</a></li>
+      <li><a class="toc-h3" href="#reward-modeling">Reward Modeling</a></li>
+    </ul>
+  </aside>
+
+  <!-- main content -->
+  <main>
+
+    <!-- ── HERO ──────────────────────────────────────────────── -->
+    <section id="overview">
+      <h1>Autonomous Vehicles in Complex Environments</h1>
+      <p class="subtitle">A comprehensive exploration of driving automation, sensor fusion, and the LANCER research initiative</p>
+
+      <div class="callout">
+        <p class="callout-title">About This Article</p>
+        <p>
+          This article synthesizes insights from a research presentation on autonomous vehicle technology, exploring the 
+          current state of driving automation, technical capabilities, market opportunities, and the vision of the 
+          <strong>LANCER project</strong> (Learning Autonomous Navigation in Complex Environments using Reinforcement learning).
+        </p>
+      </div>
+
+      <p>
+        The transportation landscape is undergoing a fundamental transformation. Autonomous vehicles represent one of the 
+        most significant technological advances in modern history, promising to revolutionize mobility, improve safety, and 
+        reshape urban infrastructure. However, realizing this potential requires addressing complex challenges in perception, 
+        decision-making, and safe operation across diverse and unpredictable environments.
+      </p>
+
+      <!-- PDF EMBED SECTION -->
+      <div class="pdf-section" id="pdf-original">
+        <h3>📄 Original Presentation PDF</h3>
+        <p>
+          Access the complete original research presentation below. This PDF contains all slides, diagrams, 
+          and technical details from the presentation.
+        </p>
+        <embed src="Research Talk.pdf" class="pdf-embed" type="application/pdf">
+        <div>
+          <p style="margin: 0; color: var(--text-dim); font-size: 0.85rem;">
+            If the PDF doesn't display above, you can <a class="pdf-link" href="Research Talk.pdf" target="_blank" download>download it here</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── TRANSPORTATION LANDSCAPE ──────────────────────────── -->
+    <section id="transportation">
+      <h2>The Transportation Landscape</h2>
+
+      <h3>Why Autonomous Vehicles Matter</h3>
+      <p>
+        Transportation forms the backbone of modern civilization. Roads carry the majority of commercial traffic and 
+        personal mobility in developed and developing nations alike. The shift from human-operated to autonomous vehicles 
+        has profound implications:
+      </p>
+
+      <div class="callout success">
+        <p class="callout-title">Key Statistics</p>
+        <ul>
+          <li><strong>Safety:</strong> Over 1.3 million deaths annually from road accidents globally (WHO data)</li>
+          <li><strong>Efficiency:</strong> 94% of crashes involve human error</li>
+          <li><strong>Economic Impact:</strong> $870+ billion annual cost of road accidents in the US alone</li>
+          <li><strong>Congestion:</strong> Autonomous vehicles could reduce traffic congestion by 20-40%</li>
+        </ul>
+      </div>
+
+      <h3>Transportation Infrastructure Types</h3>
+      <p>
+        Autonomous vehicle deployment varies significantly based on infrastructure type. The challenges of autonomous 
+        driving range from simple to highly complex depending on the environment:
+      </p>
+
+      <table style="margin: 1.5rem 0;">
+        <tr style="text-align: left;">
+          <th>Infrastructure Type</th>
+          <th>Characteristics</th>
+          <th>Autonomy Readiness</th>
+        </tr>
+        <tr>
+          <td><strong>Highways & Motorways</strong></td>
+          <td>High-speed, structured, well-marked roads</td>
+          <td>🟢 Highest</td>
+        </tr>
+        <tr>
+          <td><strong>Urban Roadways</strong></td>
+          <td>Mixed traffic, pedestrians, complex intersections</td>
+          <td>🟡 Medium</td>
+        </tr>
+        <tr>
+          <td><strong>Suburban Areas</strong></td>
+          <td>Moderate speed, varying road conditions</td>
+          <td>🟡 Medium</td>
+        </tr>
+        <tr>
+          <td><strong>Rural & Unmapped Roads</strong></td>
+          <td>Low infrastructure, unpredictable conditions</td>
+          <td>🔴 Challenging</td>
+        </tr>
+        <tr>
+          <td><strong>Subways & Metros</strong></td>
+          <td>Controlled infrastructure, fixed routes</td>
+          <td>🟢 High (but different paradigm)</td>
+        </tr>
+      </table>
+
+      <p>
+        <strong>The Rural Challenge:</strong> Rural areas present unique difficulties. These regions often lack:
+      </p>
+      <ul>
+        <li>Well-maintained lane markings</li>
+        <li>Modern road infrastructure (V2X communication)</li>
+        <li>Consistent signage and markings</li>
+        <li>Extensive mapping data</li>
+      </ul>
+
+      <p>
+        This necessitates autonomous systems capable of <strong>"lane-keeping" to handling unmapped roads</strong>, 
+        requiring adaptive algorithms rather than rigid, pre-programmed responses.
+      </p>
+    </section>
+
+    <!-- ── SAE FRAMEWORK ─────────────────────────────────────── -->
+    <section id="sae-framework">
+      <h2>SAE J3016: Driving Automation Framework</h2>
+
+      <p>
+        The Society of Automotive Engineers (SAE) International has established a standardized taxonomy for driving 
+        automation through <strong>SAE J3016</strong>, which defines six levels of driving automation from fully manual 
+        (Level 0) to fully autonomous (Level 5).
+      </p>
+
+      <div class="callout">
+        <p class="callout-title">Why Standardization Matters</p>
+        <p>
+          Standardized definitions enable clear communication between manufacturers, regulators, and consumers. 
+          Without this framework, marketing claims about autonomy would be confusing and potentially misleading.
+        </p>
+      </div>
+
+      <h3 id="level-definitions">The Six Levels of Driving Automation</h3>
+
+      <div class="sae-levels">
+        <div class="level-box">
+          <div class="level-number">0</div>
+          <div class="level-name">No Automation</div>
+          <div class="level-desc">Human driver controls vehicle entirely. Systems may provide warnings only.</div>
+        </div>
+        <div class="level-box">
+          <div class="level-number">1</div>
+          <div class="level-name">Driver Assistance</div>
+          <div class="level-desc">Vehicle assists with EITHER steering OR acceleration/braking. Human still monitors.</div>
+        </div>
+        <div class="level-box">
+          <div class="level-number">2</div>
+          <div class="level-name">Partial Automation</div>
+          <div class="level-desc">Vehicle controls BOTH steering AND speed. Human supervises, ready to intervene.</div>
+        </div>
+        <div class="level-box">
+          <div class="level-number">3</div>
+          <div class="level-name">Conditional Automation</div>
+          <div class="level-desc">Vehicle manages driving under specific conditions. Human may need to respond to requests.</div>
+        </div>
+        <div class="level-box">
+          <div class="level-number">4</div>
+          <div class="level-name">High Automation</div>
+          <div class="level-desc">Vehicle performs all driving tasks within defined conditions. No human intervention needed.</div>
+        </div>
+        <div class="level-box">
+          <div class="level-number">5</div>
+          <div class="level-name">Full Automation</div>
+          <div class="level-desc">Vehicle performs all driving tasks in all conditions. Suitable for fully driverless operation.</div>
+        </div>
+      </div>
+
+      <h4>Detailed Level Descriptions</h4>
+
+      <h4>Level 1: Driver Assistance</h4>
+      <p>
+        The vehicle can assist with <strong>either steering or acceleration/braking, but not both simultaneously</strong>. 
+        Examples include:
+      </p>
+      <ul>
+        <li><strong>Lane Keeping Assist:</strong> Automated steering to maintain lane position</li>
+        <li><strong>Adaptive Cruise Control:</strong> Automated speed adjustment based on leading vehicle</li>
+      </ul>
+      <p>
+        The human driver remains the primary controller and must monitor the system continuously. These systems are 
+        common in modern vehicles and represent the current production standard.
+      </p>
+
+      <h4>Level 2: Partial Automation</h4>
+      <p>
+        The vehicle can control <strong>both steering and speed simultaneously under driver supervision</strong>. 
+        The human driver must remain engaged and ready to take over. Modern examples include:
+      </p>
+      <ul>
+        <li>Tesla Autopilot (in various configurations)</li>
+        <li>Cadillac SuperCruise</li>
+        <li>Various lane-keeping + adaptive cruise systems working in tandem</li>
+      </ul>
+      <p>
+        Critical distinction: The human is still responsible for the overall driving task and must monitor the system constantly.
+      </p>
+
+      <h4>Level 3: Conditional Automation</h4>
+      <p>
+        The vehicle can manage all aspects of driving under <strong>specific conditions</strong> (e.g., highway driving, 
+        good weather). However, it may request the human to take over if conditions change or system limits are reached. 
+        Few vehicles currently operate at this level due to regulatory and technical challenges.
+      </p>
+
+      <h4>Levels 4 & 5: Advanced Automation</h4>
+      <p>
+        <strong>Level 4 (High Automation):</strong> The vehicle can drive itself completely within defined operational 
+        design domains (e.g., specific geographic areas, weather conditions, road types). A human occupant may be present 
+        but is not required.
+      </p>
+      <p>
+        <strong>Level 5 (Full Automation):</strong> The vehicle can operate in any condition, on any road, without any 
+        human intervention or occupancy. This represents the "true driverless" vision and remains largely experimental.
+      </p>
+    </section>
+
+    <!-- ── SENSOR FUSION ─────────────────────────────────────– -->
+    <section id="sensor-fusion">
+      <h2>Multi-Sensor Fusion Architecture</h2>
+
+      <p>
+        Autonomous vehicles rely on <strong>multiple complementary sensor modalities</strong> to build a comprehensive 
+        understanding of their environment. No single sensor type is sufficient—each has unique strengths and limitations 
+        that are overcome through sensor fusion.
+      </p>
+
+      <div class="callout">
+        <p class="callout-title">The Sensor Fusion Principle</p>
+        <p>
+          By combining data from diverse sensors (LiDAR, cameras, RADAR), autonomous vehicles create redundancy and 
+          robustness. If one sensor fails or is compromised, others can compensate. This is essential for safety-critical applications.
+        </p>
+      </div>
+
+      <h3 id="lidar">LiDAR: The 3D Architect</h3>
+
+      <p>
+        <strong>LiDAR (Light Detection and Ranging)</strong> is a cornerstone sensor in autonomous vehicle perception systems.
+      </p>
+
+      <div class="sensor-card" style="margin-bottom: 1.5rem;">
+        <div class="sensor-icon">🔴</div>
+        <div class="sensor-title">How It Works</div>
+        <p style="margin: 0;">
+          LiDAR emits laser pulses and measures the time taken for them to bounce back from objects. 
+          This allows precise calculation of distance and 3D geometry of the environment.
+        </p>
+      </div>
+
+      <h4>Key Capabilities</h4>
+      <ul>
+        <li><strong>3D Point Clouds:</strong> Creates high-precision 3D representations of the environment</li>
+        <li><strong>Range Accuracy:</strong> Accurate distance measurements (±5-10cm at typical operating ranges)</li>
+        <li><strong>High Frame Rates:</strong> Captures 10-20 3D scans per second</li>
+        <li><strong>Robust Geometry:</strong> Excellent for detecting road boundaries, obstacles, and structural elements</li>
+        <li><strong>All-Weather Operation:</strong> Works in low light (unlike cameras)</li>
+      </ul>
+
+      <h4>Limitations</h4>
+      <ul>
+        <li><strong>Expensive:</strong> High-end automotive LiDAR systems cost $30,000-$100,000+</li>
+        <li><strong>Weather Sensitivity:</strong> Degraded performance in heavy rain or snow</li>
+        <li><strong>Sparse Data:</strong> Point clouds can be sparse compared to camera images</li>
+        <li><strong>Semantic Weakness:</strong> Difficult to classify object types without additional sensors</li>
+      </ul>
+
+      <h3 id="cameras">Cameras: The Semantic Eye</h3>
+
+      <p>
+        <strong>Cameras</strong> provide dense, high-resolution visual information essential for semantic understanding.
+      </p>
+
+      <div class="sensor-card" style="margin-bottom: 1.5rem;">
+        <div class="sensor-icon">📷</div>
+        <div class="sensor-title">How It Works</div>
+        <p style="margin: 0;">
+          Cameras capture 2D images which can be processed to identify objects, read signs, detect lane markings, 
+          and classify scenes. Deep learning enables sophisticated visual understanding.
+        </p>
+      </div>
+
+      <h4>Key Capabilities</h4>
+      <ul>
+        <li><strong>High Resolution:</strong> Captures fine details (1920×1080 or higher)</li>
+        <li><strong>Semantic Classification:</strong> Can identify object types, read text, classify scenes</li>
+        <li><strong>Long-Range Detection:</strong> Can detect objects at 100+ meters away</li>
+        <li><strong>Inexpensive:</strong> Cameras are commodity hardware, cost $100-$500</li>
+        <li><strong>Robust Electronics:</strong> Well-established technology with proven reliability</li>
+      </ul>
+
+      <h4>Limitations</h4>
+      <ul>
+        <li><strong>2D Information:</strong> Inherently lacks depth (though stereo systems can infer it)</li>
+        <li><strong>Weather Sensitivity:</strong> Degraded in rain, fog, snow, and heavy glare</li>
+        <li><strong>Low-Light Challenges:</strong> Struggle in night or very dim conditions</li>
+        <li><strong>Computational Demand:</strong> Requires substantial processing (GPUs) for real-time analysis</li>
+      </ul>
+
+      <h3 id="radar">RADAR: The Weather Specialist</h3>
+
+      <p>
+        <strong>RADAR (Radio Detection and Ranging)</strong> provides velocity information and operates reliably across all weather conditions.
+      </p>
+
+      <div class="sensor-card" style="margin-bottom: 1.5rem;">
+        <div class="sensor-icon">📡</div>
+        <div class="sensor-title">How It Works</div>
+        <p style="margin: 0;">
+          RADAR emits radio waves that bounce off objects. Using the Doppler effect, it can measure not just 
+          distance but also velocity of detected objects.
+        </p>
+      </div>
+
+      <h4>Key Capabilities</h4>
+      <ul>
+        <li><strong>Velocity Measurement:</strong> Excellent for tracking moving objects and their speeds</li>
+        <li><strong>All-Weather Operation:</strong> Functions perfectly in rain, snow, and fog</li>
+        <li><strong>Day/Night Independence:</strong> Works equally well in daylight and darkness</li>
+        <li><strong>Long Range:</strong> Can detect objects 100-200+ meters away</li>
+        <li><strong>Cost-Effective:</strong> Relatively inexpensive compared to LiDAR</li>
+      </ul>
+
+      <h4>Limitations</h4>
+      <ul>
+        <li><strong>Low Resolution:</strong> Provides limited spatial detail compared to cameras/LiDAR</li>
+        <li><strong>Poor Classification:</strong> Difficult to classify what type of object is detected</li>
+        <li><strong>Ambiguity:</strong> Multiple interpretations of the same radar signature</li>
+        <li><strong>Reflection Challenges:</strong> Can produce false detections from reflective surfaces</li>
+      </ul>
+
+      <h3>The Fusion Strategy</h3>
+
+      <p>
+        An effective autonomous vehicle combines these sensors strategically:
+      </p>
+
+      <div class="diagram">
+        <h4 style="margin-top: 0; color: var(--accent);">Multi-Modal Sensor Fusion Pipeline</h4>
+        <p style="margin-bottom: 1rem;">
+          <strong>LiDAR:</strong> 3D geometry & structure<br>
+          ↓<br>
+          <strong>Cameras:</strong> Semantic classification & visual context<br>
+          ↓<br>
+          <strong>RADAR:</strong> Velocity & weather robustness<br>
+          ↓<br>
+          <strong>Fusion Engine:</strong> Combines all modalities<br>
+          ↓<br>
+          <strong>Perception Output:</strong> Comprehensive scene understanding
+        </p>
+      </div>
+
+      <p>
+        This redundancy is critical for safety. If LiDAR is obscured by rain, cameras and RADAR can still function. 
+        If camera vision is blocked by glare, LiDAR and RADAR provide alternative information streams.
+      </p>
+    </section>
+
+    <!-- ── MARKET LANDSCAPE ──────────────────────────────────– -->
+    <section id="landscape">
+      <h2>Market & Technical Landscape Analysis</h2>
+
+      <h3 id="gaps">Technical Research Gaps</h3>
+
+      <p>
+        Despite significant progress, several technical challenges remain barriers to full Level 5 automation:
+      </p>
+
+      <div class="opportunities-grid">
+        <div class="opp-card challenge">
+          <h4 style="margin-top: 0;">Long-Tailed Events</h4>
+          <p>
+            The distribution of real-world driving scenarios includes many rare but critical edge cases 
+            (accidents, debris, extreme weather). Training systems to handle these is extremely challenging.
+          </p>
+        </div>
+        <div class="opp-card challenge">
+          <h4 style="margin-top: 0;">Computer Vision Robustness</h4>
+          <p>
+            Deep learning systems can fail in unexpected ways (adversarial examples, domain shift, distribution changes). 
+            Improving reliability remains an open problem.
+          </p>
+        </div>
+        <div class="opp-card challenge">
+          <h4 style="margin-top: 0;">Real-Time Operations</h4>
+          <p>
+            Processing multiple sensor streams with deep learning while meeting strict latency requirements 
+            (<100ms response time) is computationally demanding.
+          </p>
+        </div>
+        <div class="opp-card challenge">
+          <h4 style="margin-top: 0;">Information Embedding</h4>
+          <p>
+            Efficient representation of high-dimensional sensor data and learned features remains challenging, 
+            especially for resource-constrained deployment.
+          </p>
+        </div>
+      </div>
+
+      <h3>Infrastructure Challenges</h3>
+
+      <div class="opportunities-grid">
+        <div class="opp-card challenge">
+          <h4 style="margin-top: 0;">Road Infrastructure</h4>
+          <p>
+            Many roads globally lack proper lane markings, signage, and road mapping. Infrastructure improvement 
+            is necessary for reliable autonomy in developing regions.
+          </p>
+        </div>
+        <div class="opp-card challenge">
+          <h4 style="margin-top: 0;">V2X Communication</h4>
+          <p>
+            Vehicle-to-Everything (V2X) infrastructure is still being deployed. Without it, vehicles rely solely 
+            on onboard sensing, increasing complexity.
+          </p>
+        </div>
+        <div class="opp-card challenge">
+          <h4 style="margin-top: 0;">High-Definition Mapping</h4>
+          <p>
+            Maintaining accurate, up-to-date HD maps across all regions is expensive. Many places lack adequate coverage.
+          </p>
+        </div>
+      </div>
+
+      <h3>Regulatory & Cognitive Challenges</h3>
+
+      <div class="opportunities-grid">
+        <div class="opp-card challenge">
+          <h4 style="margin-top: 0;">Regulatory Framework</h4>
+          <p>
+            Laws and regulations for autonomous vehicles are still evolving globally. Standardization and clarity 
+            are needed for large-scale deployment.
+          </p>
+        </div>
+        <div class="opp-card challenge">
+          <h4 style="margin-top: 0;">Human-Computer Interaction</h4>
+          <p>
+            Understanding how autonomous systems should communicate with human drivers and pedestrians 
+            is still an active research area.
+          </p>
+        </div>
+      </div>
+
+      <h3 id="opportunities">Market Opportunities</h3>
+
+      <p>
+        The challenges also create significant opportunities for innovation and deployment:
+      </p>
+
+      <div class="opportunities-grid">
+        <div class="opp-card">
+          <h4 style="margin-top: 0;">Mobility as a Service (MaaS)</h4>
+          <p>
+            Autonomous ride-hailing services could transform urban transportation, reducing car ownership 
+            and congestion while improving accessibility.
+          </p>
+        </div>
+        <div class="opp-card">
+          <h4 style="margin-top: 0;">Logistics & Last-Mile Delivery</h4>
+          <p>
+            Autonomous trucks and delivery robots could revolutionize supply chains, reducing costs and 
+            enabling on-demand services at scale.
+          </p>
+        </div>
+        <div class="opp-card">
+          <h4 style="margin-top: 0;">Safety & Accident Reduction</h4>
+          <p>
+            The potential to eliminate 94% of accidents caused by human error represents enormous value 
+            in saved lives and property damage.
+          </p>
+        </div>
+        <div class="opp-card">
+          <h4 style="margin-top: 0;">Market Expansion</h4>
+          <p>
+            Autonomous vehicles could serve populations unable to drive (elderly, disabled, children), 
+            expanding the total addressable market significantly.
+          </p>
+        </div>
+      </div>
+
+      <h3 id="threats">Threats & Systemic Challenges</h3>
+
+      <div class="opportunities-grid">
+        <div class="opp-card threat">
+          <h4 style="margin-top: 0;">Security & Adversarial Attacks</h4>
+          <p>
+            Autonomous systems are vulnerable to adversarial attacks: spoofed sensor data, hacked communications, 
+            or sensor manipulation could compromise safety.
+          </p>
+        </div>
+        <div class="opp-card threat">
+          <h4 style="margin-top: 0;">AI Reliability & Trust</h4>
+          <p>
+            Building public and regulatory trust in autonomous systems remains challenging. High-profile failures 
+            or accidents could set back deployment timelines significantly.
+          </p>
+        </div>
+        <div class="opp-card threat">
+          <h4 style="margin-top: 0;">Labor Market Disruption</h4>
+          <p>
+            Mass deployment of autonomous vehicles threatens employment for millions of professional drivers globally. 
+            Societal transition strategies are needed.
+          </p>
+        </div>
+        <div class="opp-card threat">
+          <h4 style="margin-top: 0;">Ethical & Liability Questions</h4>
+          <p>
+            How should autonomous vehicles make life-or-death decisions? Who is liable for accidents? 
+            These ethical questions remain unresolved in many jurisdictions.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── EXISTING INFRASTRUCTURE ──────────────────────────── -->
+    <section id="infrastructure">
+      <h2>Existing Computational & Physical Infrastructure</h2>
+
+      <h3>Simulation Platforms & Testing Environments</h3>
+
+      <p>
+        Multiple sophisticated platforms enable autonomous vehicle development and testing:
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <tr>
+            <th>Platform</th>
+            <th>Type</th>
+            <th>Capabilities</th>
+            <th>Use Case</th>
+          </tr>
+          <tr>
+            <td><strong>CARLA</strong></td>
+            <td>Open-source simulator</td>
+            <td>Multi-modal sensors, photorealistic scenes, scenario scripting</td>
+            <td>Research, prototyping, perception algorithm development</td>
+          </tr>
+          <tr>
+            <td><strong>LGSVL</strong></td>
+            <td>Open-source simulator</td>
+            <td>High-fidelity graphics, cloud integration, distributed testing</td>
+            <td>Large-scale testing, cloud-based development</td>
+          </tr>
+          <tr>
+            <td><strong>Apollo</strong></td>
+            <td>Open autonomous driving platform</td>
+            <td>Complete stack: perception, planning, control</td>
+            <td>End-to-end autonomous driving research</td>
+          </tr>
+          <tr>
+            <td><strong>Waymo Simulation</strong></td>
+            <td>Proprietary simulator</td>
+            <td>Proprietary data, test scenarios derived from real driving</td>
+            <td>Waymo's development and validation</td>
+          </tr>
+        </table>
+      </div>
+
+      <h3>Physical Testing Facilities</h3>
+
+      <p>
+        Around the world, dedicated testing grounds provide controlled environments for validation:
+      </p>
+
+      <ul>
+        <li><strong>250+ hectare test facilities</strong> in key automotive hubs (California, Michigan, Europe)</li>
+        <li>Closed courses with diverse road types, weather simulation, and controlled traffic</li>
+        <li>Urban environments with realistic pedestrian and traffic scenarios</li>
+        <li>Highway sections for high-speed autonomous driving validation</li>
+        <li>Controlled intersections for complex interaction testing</li>
+      </ul>
+    </section>
+
+    <!-- ── LANCER PROJECT ────────────────────────────────────– -->
+    <section id="lancer">
+      <h2>The LANCER Project: RL-Based Autonomous Navigation</h2>
+
+      <p>
+        <strong>LANCER (Learning Autonomous Navigation in Complex Environments using Reinforcement learning)</strong> 
+        is a postdoctoral research initiative that applies advanced reinforcement learning techniques to autonomous 
+        vehicle control in complex, uncertain environments.
+      </p>
+
+      <div class="callout success">
+        <p class="callout-title">Project Vision</p>
+        <p>
+          To develop reinforcement learning agents that can learn adaptive driving behaviors from experience, 
+          enabling autonomous vehicles to operate safely and efficiently in complex, unpredictable environments.
+        </p>
+      </div>
+
+      <h3 id="rl-approach">Why Reinforcement Learning?</h3>
+
+      <p>
+        Traditional autonomous driving relies on <strong>explicit programming</strong> and <strong>pre-defined decision rules</strong>. 
+        However, this approach has fundamental limitations:
+      </p>
+
+      <ul>
+        <li><strong>Brittleness:</strong> Hard-coded rules fail on novel scenarios not seen during programming</li>
+        <li><strong>Scalability:</strong> Manually programming rules for millions of edge cases is infeasible</li>
+        <li><strong>Adaptability:</strong> Vehicles cannot learn from experience to improve performance</li>
+        <li><strong>Generalisation:</strong> Rules tuned for one environment often fail in different conditions</li>
+      </ul>
+
+      <p>
+        <strong>Reinforcement Learning</strong> offers an alternative paradigm:
+      </p>
+
+      <div class="diagram">
+        <h4 style="margin-top: 0; color: var(--accent);">RL Paradigm for Autonomous Driving</h4>
+        <p style="margin-bottom: 0;">
+          Instead of telling the vehicle <strong>"how to drive"</strong>, we define a <strong>"what to optimize"</strong>:<br>
+          Reach destination safely, efficiently, and comfortably.<br>
+          The agent learns driving behaviors through interaction and reward feedback.
+        </p>
+      </div>
+
+      <h3>The Control Hierarchy</h3>
+
+      <p>
+        RL-based autonomous driving operates across multiple levels of abstraction:
+      </p>
+
+      <div class="diagram">
+        <h4 style="margin-top: 0; color: var(--accent);">Multi-Level Control Architecture</h4>
+        <p>
+          <strong>Level 1 - Perception:</strong> Raw sensor inputs (RGB cameras, LIDAR, RADAR, IMU)<br>
+          ↓ (Feature extraction & sensor fusion)<br>
+          <strong>Level 2 - State Representation:</strong> Derived features (vehicle position, object locations, road features)<br>
+          ↓ (RL policy)<br>
+          <strong>Level 3 - High-Level Action:</strong> Behavioral commands (accelerate, brake, steer)<br>
+          ↓ (PID control)<br>
+          <strong>Level 4 - Low-Level Control:</strong> Motor commands (torque/voltage to actuators)
+        </p>
+      </div>
+
+      <h3 id="reward-modeling">Observation & Action Spaces</h3>
+
+      <h4>Observation Space</h4>
+
+      <p>
+        The RL agent observes the environment through multiple information streams:
+      </p>
+
+      <h4>Raw Sensor Information</h4>
+      <ul>
+        <li><strong>RGB Sensors:</strong> Color camera images for visual context</li>
+        <li><strong>LIDAR:</strong> 3D point clouds for precise geometry</li>
+        <li><strong>RADAR:</strong> Velocity measurements and all-weather perception</li>
+        <li><strong>IMU/GNSS/GPS:</strong> Vehicle state (acceleration, angular velocity, position)</li>
+      </ul>
+
+      <h4>Derived Features</h4>
+      <ul>
+        <li>Object detections (vehicles, pedestrians, cyclists)</li>
+        <li>Lane markings and road boundaries</li>
+        <li>Traffic signal states</li>
+        <li>Relative positions and velocities of nearby objects</li>
+        <li>Vehicle kinematic state (speed, heading, acceleration)</li>
+      </ul>
+
+      <h3>Action Space</h3>
+
+      <p>
+        The action space defines <strong>how the agent interacts with the vehicle</strong>. Different control hierarchies 
+        are possible:
+      </p>
+
+      <h4>Low-Level Direct Control</h4>
+      <p>
+        The RL agent directly outputs motor commands:
+      </p>
+      <ul>
+        <li>Steering angle</li>
+        <li>Throttle percentage</li>
+        <li>Brake force</li>
+      </ul>
+      <p>
+        <strong>Advantage:</strong> Maximum flexibility<br>
+        <strong>Disadvantage:</strong> Difficult to learn safe behaviors; requires extensive training
+      </p>
+
+      <h4>Mid-Level Behavioral Control</h4>
+      <p>
+        The RL agent outputs high-level driving commands that are executed by lower-level controllers:
+      </p>
+      <ul>
+        <li>"Accelerate" (PID controller achieves target speed)</li>
+        <li>"Brake" (smooth deceleration)</li>
+        <li>"Turn left/right" (geometric steering to lane position)</li>
+        <li>"Follow lane" (keep-lane behavior)</li>
+      </ul>
+      <p>
+        <strong>Advantage:</strong> Easier to learn safe behaviors<br>
+        <strong>Disadvantage:</strong> Less flexibility in novel situations
+      </p>
+
+      <h3>Reward Shaping</h3>
+
+      <p>
+        Reward functions guide the learning process by specifying what behaviors are desirable. 
+        Effective reward design is critical for safe and efficient autonomous driving.
+      </p>
+
+      <h4>Episodic Rewards (Goal-Level)</h4>
+
+      <table>
+        <tr>
+          <th>Goal</th>
+          <th>Reward Value</th>
+          <th>Rationale</th>
+        </tr>
+        <tr>
+          <td>Reach destination successfully</td>
+          <td>+1000</td>
+          <td>Primary objective</td>
+        </tr>
+        <tr>
+          <td>Vehicle collision</td>
+          <td>-500</td>
+          <td>Safety-critical penalty</td>
+        </tr>
+        <tr>
+          <td>Pedestrian collision</td>
+          <td>-1000</td>
+          <td>Highest priority safety</td>
+        </tr>
+        <tr>
+          <td>Off-road driving</td>
+          <td>-200</td>
+          <td>Route constraint violation</td>
+        </tr>
+      </table>
+
+      <h4>Immediate Rewards (Step-Level)</h4>
+
+      <p>
+        These are awarded at every simulation step to guide learning:
+      </p>
+
+      <h4>Positive Rewards</h4>
+      <ul>
+        <li><strong>Progress Reward:</strong> +0.1 per step for moving toward destination</li>
+        <li><strong>Lane Keeping:</strong> +0.05 per step for staying in correct lane</li>
+        <li><strong>Speed Efficiency:</strong> +0.03 for maintaining appropriate speed</li>
+        <li><strong>Smooth Driving:</strong> +0.02 for low acceleration/jerk</li>
+      </ul>
+
+      <h4>Negative Rewards (Penalties)</h4>
+      <ul>
+        <li><strong>Speeding:</strong> -0.1 per step when exceeding speed limit</li>
+        <li><strong>Lane Deviation:</strong> -0.05 per step for straying from lane center</li>
+        <li><strong>Harsh Acceleration:</strong> -0.03 for jerk exceeding comfort threshold</li>
+        <li><strong>Inefficient Path:</strong> -0.02 per step for deviating from optimal route</li>
+        <li><strong>Near-Miss:</strong> -0.5 for proximity to other vehicles (near-collision)</li>
+      </ul>
+
+      <p>
+        <strong>Challenge:</strong> Balancing these rewards is non-trivial. Poorly designed rewards lead to undesirable behaviors:
+      </p>
+      <ul>
+        <li>Rewards too generous for speeding → agent drives unsafely fast</li>
+        <li>Progress rewards too high → agent ignores collisions</li>
+        <li>Overly complex rewards → learning becomes unstable</li>
+      </ul>
+    </section>
+
+    <!-- ── HIGH-FIDELITY SIMULATION ──────────────────────────– -->
+    <section>
+      <h2>High-Fidelity Simulation for Safer Learning</h2>
+
+      <h3>The Role of Simulation</h3>
+
+      <p>
+        High-fidelity simulation is essential for RL-based autonomous driving because it provides:
+      </p>
+
+      <h4>Safety</h4>
+      <p>
+        Training RL agents involves extensive trial-and-error learning. In the real world, this could cause accidents, 
+        injuries, and property damage. Simulation provides a risk-free environment where the agent can make mistakes 
+        and learn from them.
+      </p>
+
+      <h4>Data Efficiency</h4>
+      <p>
+        In simulation, we can run thousands of training episodes in parallel. A vehicle that would take weeks to drive 
+        in reality can be trained in hours of simulation.
+      </p>
+
+      <h4>Reproducibility</h4>
+      <p>
+        Simulation enables controlled experiments. We can test the same scenario repeatedly with different agent 
+        configurations to measure improvements systematically.
+      </p>
+
+      <h4>Scenario Diversity</h4>
+      <p>
+        Simulation allows us to create diverse scenarios including edge cases, extreme weather, and rare events 
+        that would be difficult to encounter naturally.
+      </p>
+
+      <h3>Core Requirements for Sim-to-Real Transfer</h3>
+
+      <p>
+        For training in simulation to transfer to real vehicles (a critical research challenge), simulators must ensure:
+      </p>
+
+      <ul>
+        <li><strong>Accurate Sensor Simulation:</strong> Virtual sensors must produce outputs matching real-world characteristics</li>
+        <li><strong>Realistic Physics:</strong> Vehicle dynamics, friction, aerodynamics must match real vehicles</li>
+        <li><strong>Traffic Behavior:</strong> Other vehicles must follow realistic driving patterns</li>
+        <li><strong>Environment Fidelity:</strong> Roads, obstacles, lighting conditions must be photorealistic</li>
+        <li><strong>Noise & Variability:</strong> Real-world noise and sensor errors must be modeled</li>
+      </ul>
+
+      <p>
+        The CARLA simulator (used in the LANCER project) provides sophisticated tools for achieving this fidelity.
+      </p>
+
+      <h3>LANCER's Goals</h3>
+
+      <p>
+        The LANCER project aims to achieve four core objectives:
+      </p>
+
+      <div class="diagram">
+        <h4 style="margin-top: 0; color: var(--accent);">LANCER Objectives</h4>
+        <p>
+          <strong>🔒 Safety:</strong> Safe reinforcement learning with safety constraints<br>
+          <strong>📊 Scalability:</strong> From static to adaptive environments<br>
+          <strong>🎯 Generalization:</strong> Customizable agents for diverse scenarios<br>
+          <strong>🔄 Integration:</strong> Full CARLA simulator integration
+        </p>
+      </div>
+    </section>
+
+    <!-- ── CONCLUSION ────────────────────────────────────────– -->
+    <section>
+      <h2>Conclusion: The Path Forward</h2>
+
+      <p>
+        Autonomous vehicles represent a transformative technology with profound implications for safety, mobility, 
+        and society. While significant progress has been made—demonstrated by Level 2-3 systems in commercial vehicles—
+        achieving full autonomy (Level 4-5) requires solving complex technical, regulatory, and social challenges.
+      </p>
+
+      <p>
+        Key takeaways:
+      </p>
+
+      <ul>
+        <li><strong>Multi-Sensor Fusion:</strong> No single sensor is sufficient; complementary modalities provide robustness and redundancy</li>
+        <li><strong>Standardization Matters:</strong> SAE J3016 provides clarity on what "autonomous" means at each level</li>
+        <li><strong>Research Opportunities Abound:</strong> Technical gaps in perception, planning, and control present significant research challenges and opportunities</li>
+        <li><strong>Simulation is Critical:</strong> High-fidelity simulation enables safe, efficient development and testing</li>
+        <li><strong>Learning Paradigms Matter:</strong> Reinforcement learning offers advantages over purely rule-based approaches for handling uncertainty and adaptation</li>
+      </ul>
+
+      <p>
+        The <strong>LANCER project</strong> contributes to this landscape by exploring RL-based approaches to autonomous 
+        navigation in complex environments—a crucial research direction for realizing the full potential of autonomous vehicles.
+      </p>
+
+      <div class="callout success">
+        <p class="callout-title">Research Implications</p>
+        <p>
+          By combining rigorous RL techniques with high-fidelity simulation (CARLA), LANCER aims to demonstrate that 
+          learning-based approaches can achieve safe, adaptable autonomous driving—potentially outperforming brittle, 
+          rule-based systems in complex, variable environments.
+        </p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <p style="font-weight:600;color:#c9d1d9;margin-bottom:.5rem;">Autonomous Vehicles & Reinforcement Learning</p>
+  <p>Comprehensive exploration of driving automation technology, sensor fusion, and the LANCER research initiative.</p>
+  <p style="margin-top:.5rem;">
+    This article synthesizes research on autonomous vehicle technology, SAE automation levels, sensor fusion architecture, 
+    and reinforcement learning approaches to autonomous navigation in complex environments.
+  </p>
+  <p style="margin-top:.5rem;">
+    LANCER is part of the postdoctoral project of Dr. Swarnendu Ghosh, University of Ljubljana, co-funded by the 
+    European Union's Horizon Europe research and innovation program under grant agreement No. 101081355 – SMASH.
+  </p>
+</footer>
+
+</body>
+</html>
