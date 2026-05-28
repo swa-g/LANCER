@@ -173,3 +173,15 @@ The ego vehicle follows a fixed sequence of map spawn-point indices defined in `
 - The Traffic Manager is bound to port **8000**. Ensure this port is free before running.
 - Collection stops early for a given weather run if the EV reaches within 5 m of the penultimate route waypoint.
 - Up to **200 pedestrians** are spawned per run. Walkers that reach their destination are automatically re-routed; walkers that die are replaced.
+
+---
+
+## Disclaimer
+
+This is part of the postdoctoral project **LANCER** — *Learning Autonomous Navigation in Complex Environment using Reinforcement*.
+
+**Fellow:** Dr. Swarnendu Ghosh, University of Ljubljana
+
+This project is co-funded by the European Union's Horizon Europe research and innovation program under the Marie Sklodowska-Curie COFUND Postdoctoral Programme grant agreement No. 101081355 – SMASH and by the Republic of Slovenia and the European Union from the European Regional Development Fund.
+
+> Views and opinions expressed are those of the author(s) only and do not necessarily reflect those of the European Union or European Research Executive Agency. Neither the European Union nor the granting authority can be held responsible for them.
