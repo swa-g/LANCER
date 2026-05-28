@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LANCER — Data Collection API</title>
+  <style>
+    :root {
+      --bg:        #0d1117;
+      --surface:   #161b22;
+      --border:    #30363d;
+      --accent:    #58a6ff;
+      --accent2:   #3fb950;
+      --text:      #c9d1d9;
+      --text-dim:  #8b949e;
+      --code-bg:   #1f2937;
+      --tag-bg:    #1c3040;
+      --warning:   #d29922;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    /* ── TOP NAV ──────────────────────────────────────────────── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      padding: 0 2rem;
+      height: 52px;
+    }
+    nav .brand {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #fff;
+      text-decoration: none;
+      letter-spacing: .5px;
+    }
+    nav a {
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 0.875rem;
+      transition: color .15s;
+    }
+    nav a:hover, nav a.active { color: var(--accent); }
+
+    /* ── PAGE LAYOUT ──────────────────────────────────────────── */
+    .layout {
+      display: flex;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      gap: 2.5rem;
+    }
+
+    /* ── SIDEBAR ──────────────────────────────────────────────── */
+    aside {
+      width: 220px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 68px;
+      align-self: flex-start;
+      max-height: calc(100vh - 80px);
+      overflow-y: auto;
+    }
+    aside ul { list-style: none; }
+    aside li { margin: 0; }
+    aside a {
+      display: block;
+      padding: 5px 10px;
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 0.8rem;
+      border-left: 2px solid transparent;
+      transition: all .15s;
+    }
+    aside a:hover { color: var(--text); border-color: var(--border); }
+    aside .toc-h2 { font-weight: 600; color: var(--text); margin-top: .75rem; padding-left: 0; border-left: none; font-size: .8rem; }
+    aside .toc-h3 { padding-left: 14px; }
+
+    /* ── MAIN CONTENT ─────────────────────────────────────────── */
+    main { flex: 1; min-width: 0; }
+
+    section { margin-bottom: 3.5rem; }
+
+    h1 { font-size: 2rem; color: #fff; margin-bottom: .4rem; }
+    h2 {
+      font-size: 1.25rem;
+      color: #fff;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: .4rem;
+      margin-bottom: 1.25rem;
+      margin-top: 2.5rem;
+    }
+    h3 { font-size: 1rem; color: var(--accent); margin: 1.25rem 0 .6rem; }
+    p { margin-bottom: .9rem; color: var(--text); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    strong { color: #fff; }
+
+    .subtitle { color: var(--text-dim); font-size: .95rem; margin-bottom: 1.5rem; }
+
+    /* badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 12px;
+      font-size: .7rem;
+      font-weight: 600;
+      background: var(--tag-bg);
+      color: var(--accent);
+      margin-left: .4rem;
+      vertical-align: middle;
+      border: 1px solid #1e3a5f;
+    }
+    .badge.green { background: #0d2318; color: var(--accent2); border-color: #1a4a2e; }
+
+    /* ── CODE BLOCKS ──────────────────────────────────────────── */
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      overflow-x: auto;
+      margin: .75rem 0 1.25rem;
+      font-size: .82rem;
+      line-height: 1.6;
+    }
+    code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: .82rem;
+    }
+    p code, li code, td code {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      color: #e8b88a;
+    }
+
+    /* syntax highlight (minimal) */
+    .kw  { color: #ff7b72; }
+    .str { color: #a5d6ff; }
+    .cm  { color: #6a737d; font-style: italic; }
+    .fn  { color: #d2a8ff; }
+    .num { color: #79c0ff; }
+    .var { color: #ffa657; }
+
+    /* ── TABLES ───────────────────────────────────────────────── */
+    .table-wrap { overflow-x: auto; margin: .75rem 0 1.5rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .85rem;
+    }
+    th {
+      background: var(--surface);
+      color: var(--text-dim);
+      text-align: left;
+      padding: 8px 12px;
+      font-weight: 600;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,.03); }
+
+    /* ── CALLOUTS ─────────────────────────────────────────────── */
+    .callout {
+      border-left: 3px solid var(--accent);
+      background: #0d1f33;
+      border-radius: 0 6px 6px 0;
+      padding: .75rem 1rem;
+      margin: 1rem 0 1.5rem;
+      font-size: .875rem;
+    }
+    .callout.warn {
+      border-color: var(--warning);
+      background: #1e1700;
+    }
+    .callout.success {
+      border-color: var(--accent2);
+      background: #0d2318;
+    }
+    .callout p { margin: 0; color: var(--text); }
+    .callout-title { font-weight: 700; margin-bottom: .25rem; }
+    .callout.warn .callout-title { color: var(--warning); }
+    .callout .callout-title { color: var(--accent); }
+    .callout.success .callout-title { color: var(--accent2); }
+
+    /* ── STEPS ────────────────────────────────────────────────── */
+    .steps { list-style: none; counter-reset: step; }
+    .steps > li {
+      counter-increment: step;
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+    .steps > li::before {
+      content: counter(step);
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #000;
+      font-weight: 700;
+      font-size: .8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: .15rem;
+    }
+    .steps > li > div { flex: 1; }
+    .steps > li > div h3 { margin-top: 0; }
+
+    /* ── OUTPUT GRID DIAGRAM ──────────────────────────────────── */
+    .grid-diagram {
+      display: grid;
+      grid-template-columns: 80px repeat(3, 1fr);
+      grid-template-rows: repeat(4, 52px);
+      gap: 3px;
+      font-size: .72rem;
+      margin: 1rem 0 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .gd-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px;
+    }
+    .gd-header { background: var(--surface); font-weight: 700; color: var(--text-dim); }
+    .gd-row-label { background: var(--surface); font-weight: 600; color: var(--text-dim); border-right: 1px solid var(--border); }
+    .gd-rgb    { background: #1a2a40; color: #79c0ff; }
+    .gd-depth  { background: #1a2a20; color: #3fb950; }
+    .gd-sem    { background: #2a1a30; color: #d2a8ff; }
+    .gd-lidar  { background: #2a1a10; color: #ffa657; grid-column: 2 / 5; }
+
+    /* ── SAMPLE IMAGES ────────────────────────────────────────── */
+    .sample-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin: 1rem 0 1.5rem;
+    }
+    .sample-item img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .sample-caption {
+      font-size: .75rem;
+      color: var(--text-dim);
+      text-align: center;
+      margin-top: .35rem;
+    }
+    @media (max-width: 700px) {
+      .sample-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── PIPELINE DIAGRAM ─────────────────────────────────────── */
+    .pipeline {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: .5rem;
+      margin: 1rem 0 1.5rem;
+      font-size: .78rem;
+    }
+    .pipe-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 14px;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .pipe-box.highlight { border-color: var(--accent); color: var(--accent); }
+    .pipe-arrow { color: var(--text-dim); font-size: 1.1rem; }
+
+    /* ── FOOTER ───────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 1.5rem;
+      font-size: .8rem;
+      color: var(--text-dim);
+    }
+
+    @media (max-width: 900px) {
+      aside { display: none; }
+      .layout { padding: 1.25rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ─────────────────────────────────────────────────────── -->
+<nav>
+  <a class="brand" href="index.html">LANCER</a>
+  <a href="index.html">Home</a>
+  <a href="data-collection-api.html" class="active">Data Collection API</a>
+</nav>
+
+<!-- ── LAYOUT ──────────────────────────────────────────────────── -->
+<div class="layout">
+
+  <!-- sidebar TOC -->
+  <aside>
+    <ul>
+      <li><a class="toc-h2" href="#overview">Overview</a></li>
+      <li><a class="toc-h2" href="#output">Output Format</a></li>
+      <li><a class="toc-h3" href="#grid-layout">Grid Layout</a></li>
+      <li><a class="toc-h3" href="#samples">Sample Frames</a></li>
+      <li><a class="toc-h2" href="#requirements">Requirements</a></li>
+      <li><a class="toc-h2" href="#usage">Usage</a></li>
+      <li><a class="toc-h3" href="#quick-start">Quick Start</a></li>
+      <li><a class="toc-h3" href="#custom-params">Custom Parameters</a></li>
+      <li><a class="toc-h3" href="#single-weather">Single Weather Run</a></li>
+      <li><a class="toc-h2" href="#configuration">Configuration</a></li>
+      <li><a class="toc-h3" href="#weather-presets">Weather Presets</a></li>
+      <li><a class="toc-h3" href="#vehicle-probs">Vehicle Probabilities</a></li>
+      <li><a class="toc-h3" href="#ev-route">EV Route</a></li>
+      <li><a class="toc-h2" href="#sensor-setup">Sensor Setup</a></li>
+      <li><a class="toc-h2" href="#pipeline">Collection Pipeline</a></li>
+      <li><a class="toc-h2" href="#notes">Notes</a></li>
+    </ul>
+  </aside>
+
+  <!-- main content -->
+  <main>
+
+    <!-- ── HERO ──────────────────────────────────────────────── -->
+    <section id="overview">
+      <h1>Data Collection API</h1>
+      <p class="subtitle">
+        CARLA-based multi-modal sensor data pipeline for the LANCER project
+        <span class="badge">carla 0.9.14+</span>
+        <span class="badge green">Python 3.8+</span>
+      </p>
+
+      <p>
+        The <code>carla-data-api</code> module automates the collection of
+        synchronized sensor data from a simulated urban environment. A
+        Dodge Charger 2020 ego vehicle (EV) drives a fixed route while
+        RGB, depth, semantic segmentation, and LiDAR sensors capture the
+        scene simultaneously from three horizontal angles. The process is
+        repeated automatically for every weather preset in
+        <code>WEATHER_PRESETS.csv</code>, producing a structured dataset
+        suitable for training perception and navigation models.
+      </p>
+
+      <div class="pipeline">
+        <div class="pipe-box highlight">CARLA Server</div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-box">Spawn EV &amp; NPCs</div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-box">Attach Sensors</div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-box">Drive Route</div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-box">Capture Frames</div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-box highlight">dataset/</div>
+      </div>
+
+      <p>
+        The pipeline iterates over all defined weather conditions, resetting
+        the world between each run so that traffic and lighting conditions
+        change consistently across the dataset.
+      </p>
+    </section>
+
+    <!-- ── OUTPUT FORMAT ─────────────────────────────────────── -->
+    <section id="output">
+      <h2>Output Format</h2>
+
+      <p>
+        Each captured frame is saved as a single <strong>960 × 960 px PNG</strong>
+        containing a <strong>4-row × 3-column sensor grid</strong>. Rows
+        correspond to sensor modalities; columns correspond to the three
+        horizontal viewing angles (left −120°, forward 0°, right +120°).
+        Each cell is <strong>240 × 320 px</strong>.
+      </p>
+
+      <h3 id="grid-layout">Grid Layout</h3>
+
+      <div class="grid-diagram">
+        <!-- header row -->
+        <div class="gd-cell gd-header"></div>
+        <div class="gd-cell gd-header">Left (−120°)</div>
+        <div class="gd-cell gd-header">Front (0°)</div>
+        <div class="gd-cell gd-header">Right (+120°)</div>
+        <!-- row 0 -->
+        <div class="gd-cell gd-row-label">Row 0 · RGB</div>
+        <div class="gd-cell gd-rgb">RGB</div>
+        <div class="gd-cell gd-rgb">RGB</div>
+        <div class="gd-cell gd-rgb">RGB</div>
+        <!-- row 1 -->
+        <div class="gd-cell gd-row-label">Row 1 · Depth</div>
+        <div class="gd-cell gd-depth">Depth (log)</div>
+        <div class="gd-cell gd-depth">Depth (log)</div>
+        <div class="gd-cell gd-depth">Depth (log)</div>
+        <!-- row 2 -->
+        <div class="gd-cell gd-row-label">Row 2 · Semantic</div>
+        <div class="gd-cell gd-sem">Semantic Seg.</div>
+        <div class="gd-cell gd-sem">Semantic Seg.</div>
+        <div class="gd-cell gd-sem">Semantic Seg.</div>
+        <!-- row 3 -->
+        <div class="gd-cell gd-row-label">Row 3 · LiDAR</div>
+        <div class="gd-cell gd-lidar">LiDAR projection — spans all three columns (960 px wide)</div>
+      </div>
+
+      <p>
+        The LiDAR row is produced by projecting the single roof-mounted
+        point cloud onto each of the three camera planes using a pinhole
+        camera model. Point brightness encodes distance logarithmically:
+        bright pixels are close, dark pixels are far.
+      </p>
+
+      <p>Frames are written to:</p>
+      <pre>dataset/
+└── &lt;weather_preset_name&gt;/
+    ├── frame_0.png
+    ├── frame_1.png
+    └── ...</pre>
+
+      <h3 id="samples">Sample Frames</h3>
+      <p>
+        The following samples were captured in <em>clearday</em> and
+        <em>clearnight</em> conditions from the
+        <code>sample_dataset/</code> directory.
+      </p>
+
+      <div class="sample-grid">
+        <div class="sample-item">
+          <img
+            src="../carla-data-api/sample_dataset/clearday/frame_0.png"
+            alt="Sample frame — clear day, frame 0"
+            loading="lazy"
+          />
+          <p class="sample-caption">Clear Day · frame_0</p>
+        </div>
+        <div class="sample-item">
+          <img
+            src="../carla-data-api/sample_dataset/clearday/frame_1.png"
+            alt="Sample frame — clear day, frame 1"
+            loading="lazy"
+          />
+          <p class="sample-caption">Clear Day · frame_1</p>
+        </div>
+        <div class="sample-item">
+          <img
+            src="../carla-data-api/sample_dataset/clearnight/frame_0.png"
+            alt="Sample frame — clear night, frame 0"
+            loading="lazy"
+          />
+          <p class="sample-caption">Clear Night · frame_0</p>
+        </div>
+        <div class="sample-item">
+          <img
+            src="../carla-data-api/sample_dataset/clearnight/frame_1.png"
+            alt="Sample frame — clear night, frame 1"
+            loading="lazy"
+          />
+          <p class="sample-caption">Clear Night · frame_1</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── REQUIREMENTS ───────────────────────────────────────── -->
+    <section id="requirements">
+      <h2>Requirements</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Dependency</th><th>Version</th><th>Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>CARLA Simulator</code></td><td>0.9.14+</td><td>Server must be running before the script is invoked</td></tr>
+            <tr><td><code>Python</code></td><td>3.8+</td><td></td></tr>
+            <tr><td><code>carla</code> (Python API)</td><td>Matches server version</td><td>Install from your CARLA distribution; see <a href="https://carla.readthedocs.io/en/latest/start_quickstart/" target="_blank" rel="noopener">CARLA docs</a></td></tr>
+            <tr><td><code>numpy</code></td><td>any</td><td></td></tr>
+            <tr><td><code>opencv-python</code></td><td>any</td><td>Imported as <code>cv2</code></td></tr>
+            <tr><td><code>scikit-image</code></td><td>any</td><td>Imported as <code>skimage</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Install the Python dependencies with:</p>
+      <pre><code>pip install numpy opencv-python scikit-image</code></pre>
+
+      <div class="callout warn">
+        <p class="callout-title">Note</p>
+        <p>
+          The <code>carla</code> Python package is <strong>not on PyPI</strong>.
+          It must be installed from your local CARLA installation directory.
+          Refer to the
+          <a href="https://carla.readthedocs.io/en/latest/start_quickstart/" target="_blank" rel="noopener">
+            CARLA Quick Start guide
+          </a> for instructions.
+        </p>
+      </div>
+    </section>
+
+    <!-- ── USAGE ─────────────────────────────────────────────── -->
+    <section id="usage">
+      <h2>Usage</h2>
+
+      <h3 id="quick-start">Quick Start</h3>
+      <ol class="steps">
+        <li>
+          <div>
+            <h3>Start the CARLA server</h3>
+            <p>Launch the CARLA simulator. The server must be listening on <code>localhost:2000</code> (the default port) before running the script.</p>
+            <pre><code><span class="cm"># Linux</span>
+./CarlaUE4.sh
+
+<span class="cm"># Windows</span>
+CarlaUE4.exe</code></pre>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>Navigate to the API directory</h3>
+            <pre><code>cd carla-data-api</code></pre>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>Run the collection script</h3>
+            <pre><code>python collect_data.py</code></pre>
+            <p>
+              This executes <code>generate_dataset(max_images_per_weather=2, interval=20)</code>,
+              collecting <strong>2 frames</strong> per weather preset with
+              <strong>20 simulation ticks (~2 s)</strong> between captures,
+              across the first <strong>6</strong> weather presets in
+              <code>WEATHER_PRESETS.csv</code>. Output is written to
+              <code>dataset/</code>.
+            </p>
+          </div>
+        </li>
+      </ol>
+
+      <h3 id="custom-params">Custom Collection Parameters</h3>
+      <p>
+        Call <code>generate_dataset</code> with different arguments to control
+        the volume and timing of captured data:
+      </p>
+      <pre><code><span class="kw">from</span> collect_data <span class="kw">import</span> generate_dataset
+
+generate_dataset(
+    max_images_per_weather=<span class="num">10</span>,   <span class="cm"># frames to capture per weather condition</span>
+    interval=<span class="num">10</span>                  <span class="cm"># simulation ticks between captures (~1 s each)</span>
+)</code></pre>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Parameter</th><th>Default</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>max_images_per_weather</code></td><td><code>2</code></td><td>Maximum frames saved per weather preset. Collection may stop earlier if the EV reaches the end of the route.</td></tr>
+            <tr><td><code>interval</code></td><td><code>20</code></td><td>Number of simulation ticks between consecutive captures. At 10 Hz this equals <em>interval × 0.1 s</em>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="single-weather">Single-Weather Run</h3>
+      <p>
+        For finer control, call <code>run_simulation</code> directly to collect
+        data for one weather condition without cycling through the full preset list:
+      </p>
+      <pre><code><span class="kw">import</span> carla
+<span class="kw">from</span> collect_data <span class="kw">import</span> Simulation, run_simulation
+
+client = carla.<span class="fn">Client</span>(<span class="str">'localhost'</span>, <span class="num">2000</span>)
+client.<span class="fn">set_timeout</span>(<span class="num">30.0</span>)
+sim = <span class="fn">Simulation</span>(client)
+
+<span class="fn">run_simulation</span>(
+    sim=sim,
+    weather={
+        <span class="str">'sun_altitude_angle'</span>: <span class="num">60.0</span>,
+        <span class="str">'cloudiness'</span>: <span class="num">20.0</span>,
+        <span class="cm"># ... other WeatherParameters fields</span>
+    },
+    max_images=<span class="num">5</span>,
+    interval=<span class="num">15</span>,
+    save_path_prefix=<span class="str">'my_dataset/clearday/frame'</span>
+)</code></pre>
+    </section>
+
+    <!-- ── CONFIGURATION ─────────────────────────────────────── -->
+    <section id="configuration">
+      <h2>Configuration</h2>
+
+      <h3 id="weather-presets">Weather Presets (<code>WEATHER_PRESETS.csv</code>)</h3>
+      <p>
+        Each row defines a named weather condition. The <code>name</code>
+        column is used as the output subdirectory name. All other columns
+        map directly to
+        <a href="https://carla.readthedocs.io/en/latest/python_api/#carlaweatherparameters" target="_blank" rel="noopener">
+          <code>carla.WeatherParameters</code>
+        </a> attributes.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Column</th><th>Range</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>name</code></td><td>—</td><td>Preset identifier; used as the output directory name (e.g. <code>clearday</code>, <code>heavyfog</code>)</td></tr>
+            <tr><td><code>cloudiness</code></td><td>0 – 100</td><td>Sky cloud coverage</td></tr>
+            <tr><td><code>fog_density</code></td><td>0 – 100</td><td>Fog thickness</td></tr>
+            <tr><td><code>fog_distance</code></td><td>metres</td><td>Distance at which fog starts</td></tr>
+            <tr><td><code>fog_falloff</code></td><td>—</td><td>Fog density decay with altitude</td></tr>
+            <tr><td><code>wetness</code></td><td>0 – 100</td><td>Road surface wetness</td></tr>
+            <tr><td><code>precipitation_deposits</code></td><td>0 – 100</td><td>Standing water / puddles on the road</td></tr>
+            <tr><td><code>precipitation</code></td><td>0 – 100</td><td>Rainfall intensity</td></tr>
+            <tr><td><code>wind_intensity</code></td><td>0 – 100</td><td>Wind speed</td></tr>
+            <tr><td><code>sun_altitude_angle</code></td><td>−90° – 90°</td><td>Sun elevation; negative values place the sun below the horizon (night)</td></tr>
+            <tr><td><code>sun_azimuth_angle</code></td><td>0° – 360°</td><td>Sun compass direction</td></tr>
+            <tr><td><code>dust_storm</code></td><td>0 – 100</td><td>Dust / sand storm intensity</td></tr>
+            <tr><td><code>scattering_intensity</code></td><td>—</td><td>Combined Mie + Rayleigh scattering</td></tr>
+            <tr><td><code>rayleigh_scattering_scale</code></td><td>—</td><td>Blue-sky scattering coefficient</td></tr>
+            <tr><td><code>mie_scattering_scale</code></td><td>—</td><td>Haze / fog scattering coefficient</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="vehicle-probs">Vehicle Probabilities (<code>VEHICLE_PROBABILITIES.csv</code>)</h3>
+      <p>
+        Controls the NPC traffic composition. The global category mix is
+        fixed in the code; the CSV controls how individual models are
+        distributed <em>within</em> each category.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Column</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>blueprint_id</code></td><td>CARLA blueprint identifier, e.g. <code>vehicle.nissan.micra</code></td></tr>
+            <tr><td><code>category</code></td><td><code>2W</code> (two-wheelers), <code>4WP</code> (passenger), <code>4WU</code> (utility), <code>4WS</code> (sports)</td></tr>
+            <tr><td><code>category_probability</code></td><td>Fractional share of this model within its category (values per category must sum to ≤ 1)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Global category spawn mix (defined in <code>Simulation.__init__</code>):</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Category</th><th>Share</th></tr></thead>
+          <tbody>
+            <tr><td>Two-wheelers (<code>2W</code>)</td><td>30 %</td></tr>
+            <tr><td>Passenger cars (<code>4WP</code>)</td><td>50 %</td></tr>
+            <tr><td>Utility vehicles (<code>4WU</code>)</td><td>12 %</td></tr>
+            <tr><td>Sports cars (<code>4WS</code>)</td><td>8 %</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="ev-route">EV Route</h3>
+      <p>
+        The ego vehicle follows a fixed sequence of map spawn-point indices
+        defined in <code>Simulation.get_spawn_points_and_drive_indices()</code>.
+        To change the route, edit the <code>drive_indices</code> list in that
+        method. Collection stops early for a given weather run if the EV comes
+        within 5 m of the penultimate route waypoint.
+      </p>
+    </section>
+
+    <!-- ── SENSOR SETUP ───────────────────────────────────────── -->
+    <section id="sensor-setup">
+      <h2>Sensor Setup</h2>
+      <p>
+        All sensors are mounted on the EV roof at a height of
+        <code>2 × bounding_box.extent.z + 1 m</code>. The LiDAR sensor
+        faces forward; the three camera sets share the same mount point
+        but are rotated to their respective yaw angles.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Sensor</th><th>Blueprint</th><th>Resolution / Config</th><th>Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>LiDAR</td>
+              <td><code>sensor.lidar.ray_cast</code></td>
+              <td>64 channels, 500 k pts/s, 100 m range, ±20° vertical FoV</td>
+              <td>Single sensor; projected onto all three camera planes in post-processing</td>
+            </tr>
+            <tr>
+              <td>RGB camera (×3)</td>
+              <td><code>sensor.camera.rgb</code></td>
+              <td>1280 × 960 (4× oversample), 120° FoV; downsampled to 320 × 240</td>
+              <td>Post-processing enabled (lens flare, motion blur, chromatic aberration)</td>
+            </tr>
+            <tr>
+              <td>Depth camera (×3)</td>
+              <td><code>sensor.camera.depth</code></td>
+              <td>320 × 240, 120° FoV</td>
+              <td>Log-depth encoding applied via CARLA colour converter</td>
+            </tr>
+            <tr>
+              <td>Semantic segmentation (×3)</td>
+              <td><code>sensor.camera.semantic_segmentation</code></td>
+              <td>320 × 240, 120° FoV</td>
+              <td>Class label stored in the red channel; CityScapes colour palette</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── PIPELINE ───────────────────────────────────────────── -->
+    <section id="pipeline">
+      <h2>Collection Pipeline</h2>
+      <p>
+        The script runs in <strong>synchronous mode</strong> at a fixed
+        <strong>10 Hz</strong> (0.1 s/tick). The Traffic Manager is bound to
+        port <strong>8000</strong>.
+      </p>
+
+      <ol>
+        <li><strong>WeatherIterator</strong> loads all presets from <code>WEATHER_PRESETS.csv</code> and yields them one by one.</li>
+        <li>For each preset, <code>run_simulation</code> reloads the CARLA world, applies the weather parameters, and spawns NPC traffic (up to 200 pedestrians and a configurable number of vehicles sampled from <code>VEHICLE_PROBABILITIES.csv</code>).</li>
+        <li>The ego vehicle is spawned, teleported to the route start, and handed to the Traffic Manager autopilot with lane-changing disabled.</li>
+        <li>Sensors are attached and their callbacks push raw data into a thread-safe <code>Queue</code>.</li>
+        <li><code>collect_data</code> ticks the simulation, drains the queue after each tick, and assembles the 4-row × 3-column composite image every <code>interval</code> ticks.</li>
+        <li>Frames are saved to <code>dataset/&lt;preset_name&gt;/frame_N.png</code> until <code>max_images_per_weather</code> is reached or the EV nears the end of the route.</li>
+        <li>All sensors and NPC actors are destroyed before the next weather preset begins.</li>
+      </ol>
+    </section>
+
+    <!-- ── NOTES ─────────────────────────────────────────────── -->
+    <section id="notes">
+      <h2>Notes</h2>
+      <div class="callout warn">
+        <p class="callout-title">Synchronous mode</p>
+        <p>
+          The script drives the simulation clock manually. Do <strong>not</strong>
+          run other clients that call <code>world.tick()</code> simultaneously,
+          as this will desynchronize the sensor queue.
+        </p>
+      </div>
+      <div class="callout">
+        <p class="callout-title">Traffic Manager port</p>
+        <p>
+          The Traffic Manager is bound to port <strong>8000</strong>. Make sure
+          this port is free before starting the script. If another CARLA client
+          is already using port 8000, change the port in
+          <code>Simulation.__init__</code> and in
+          <code>EV.initialize_autopilot</code>.
+        </p>
+      </div>
+      <div class="callout success">
+        <p class="callout-title">Pedestrian re-routing</p>
+        <p>
+          Walkers that reach their destination are automatically assigned a new
+          random destination. Walkers that die mid-run are destroyed and
+          replaced so that pedestrian density stays approximately constant.
+        </p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  LANCER — Learning Autonomous Navigation in Complex Environment using Reinforcement
+</footer>
+
+</body>
+</html>
