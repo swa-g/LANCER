@@ -1,0 +1,131 @@
+{
+  "schema": "vehicle_blueprint",
+  "schema_version": 1,
+  "name": "minivan",
+  "display_name": "minivan",
+  "created": null,
+  "modified": null,
+  "requires": {},
+  "body": {
+    "vclass": "wheeled",
+    "dims": {
+      "length": 5.1,
+      "width": 1.98
+    },
+    "mass": 2000.0,
+    "com_drop": 0.36,
+    "wheel_radius": 0.34,
+    "wheel_width": 0.21,
+    "ground_clearance": 0.15,
+    "axles": [
+      {
+        "y_frac": 0.19,
+        "wheel_count": 2,
+        "lateral_offset": 0.17,
+        "steer": true,
+        "driven": false
+      },
+      {
+        "y_frac": 0.81,
+        "wheel_count": 2,
+        "lateral_offset": 0.17,
+        "steer": false,
+        "driven": true
+      }
+    ],
+    "suspension": {
+      "stiffness": 38.0,
+      "damping_compression": 4.8,
+      "damping_relaxation": 2.6,
+      "max_travel_cm": 40.0,
+      "friction_slip": 108.0,
+      "roll_influence": 0.08
+    },
+    "powertrain": {
+      "max_engine_force": 5600.0,
+      "max_brake_force": 18000.0,
+      "max_steer_deg": 30.0,
+      "top_speed": 50.0
+    },
+    "body_template": {
+      "hood_frac": 0.1,
+      "trunk_frac": 0.0,
+      "hood_height_frac": 0.5,
+      "trunk_height_frac": 0.5,
+      "roof_height_ratio": 0.4783,
+      "roof_length_frac": 0.92,
+      "roof_width_frac": 0.92,
+      "roof_offset_m": -0.0092,
+      "front_windshield_enabled": true,
+      "front_windshield_frame_h": 0.08,
+      "front_windshield_frame_v": 0.08,
+      "rear_windshield_enabled": true,
+      "rear_windshield_frame_h": 0.08,
+      "rear_windshield_frame_v": 0.08,
+      "num_windows": 3,
+      "window_frame_first": 0.05,
+      "window_frame_last": 0.05,
+      "window_frame_mid": 0.04,
+      "glass_frame": 0.03,
+      "window_color": [
+        0.5490196078431373,
+        0.6509803921568628,
+        0.7490196078431373,
+        1.0
+      ],
+      "hood_color": null,
+      "cabin_color": null,
+      "trunk_color": null,
+      "roof_color": null,
+      "light_color_front": [
+        0.9490196078431372,
+        0.9490196078431372,
+        0.9019607843137255,
+        1.0
+      ],
+      "light_color_rear": [
+        0.8509803921568627,
+        0.10196078431372549,
+        0.10196078431372549,
+        1.0
+      ],
+      "front_light_width_frac": 0.05,
+      "front_light_height_frac": 0.12,
+      "rear_light_width_frac": 0.05,
+      "rear_light_height_frac": 0.12,
+      "indicator_color": [
+        1.0,
+        0.5490196078431373,
+        0.0,
+        1.0
+      ],
+      "indicator_width_frac": 0.025,
+      "indicator_height_frac": 0.08,
+      "tyre_bevel_frac": 0.15,
+      "rim_size_frac": 1.0,
+      "rim_color": [
+        0.7215686274509804,
+        0.7215686274509804,
+        0.7490196078431373,
+        1.0
+      ],
+      "container_enabled": false,
+      "container_length_frac": 0.9,
+      "container_width_frac": 0.9,
+      "container_height_frac": 1.5,
+      "container_color": [
+        0.5490196078431373,
+        0.14901960784313725,
+        0.5490196078431373,
+        1.0
+      ],
+      "body_height": 1.15
+    },
+    "color": [
+      0.5490196078431373,
+      0.5803921568627451,
+      0.6196078431372549,
+      1.0
+    ]
+  }
+}
