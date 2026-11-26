@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RocketSim: Benchmarking RL Hover Control of a Reusable Booster | LANCER</title>
+  <meta name="description" content="IS 2026 paper from the LANCER project: a Unity rocket-control simulator and a PPO benchmark showing why a reinforcement-learning agent learns to survive, but not to hover at the commanded height." />
+  <link rel="canonical" href="https://swarnendughosh.com/LANCER/paper-rocketsim.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="RocketSim: Benchmarking Reinforcement-Learning Hover Control of a Reusable Booster" />
+  <meta property="og:description" content="Why PPO learns to survive but not to hold a commanded height, and what has to change in the reward and in the vehicle." />
+  <meta property="og:url" content="https://swarnendughosh.com/LANCER/paper-rocketsim.html" />
+  <meta property="og:image" content="https://swarnendughosh.com/LANCER/papers/img/rs-unity.jpg" />
+  <link rel="stylesheet" href="papers/paper.css" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"ScholarlyArticle",
+   "headline":"RocketSim: Benchmarking Reinforcement-Learning Hover Control of a Reusable Booster",
+   "author":[{"@type":"Person","name":"Swarnendu Ghosh","url":"https://swarnendughosh.com/"},{"@type":"Person","name":"David Muhič"},{"@type":"Person","name":"Branko Šter"}],
+   "datePublished":"2026-10","inLanguage":"en","pagination":"64-67",
+   "isPartOf":{"@type":"PublicationVolume","volumeNumber":"1","name":"29th International Multiconference Information Society (IS 2026)"},
+   "identifier":{"@type":"PropertyValue","propertyID":"DOI","value":"10.70314/is.2026.skui.80"},
+   "url":"https://swarnendughosh.com/LANCER/paper-rocketsim.html",
+   "keywords":"reinforcement learning, reusable launch vehicle, hover control, benchmark, reward shaping, Unity ML-Agents, PPO"}
+  </script>
+</head>
+<body>
+
+<nav>
+  <a class="brand" href="index.html">LANCER</a>
+  <a href="index.html">Home</a>
+  <a href="index.html#publications" class="active">Publications</a>
+  <a href="blog-research-talk.html">Research Talk</a>
+  <a href="blog-student-seminar.html">Student Seminar</a>
+  <a href="data-collection-api.html">Data Collection API</a>
+</nav>
+
+<main>
+  <div class="kicker">
+    <span class="badge">Information Society 2026</span>
+    <span class="badge green">Published</span>
+    <span class="badge">Reinforcement learning</span>
+  </div>
+
+  <h1>RocketSim: Benchmarking Reinforcement-Learning Hover Control of a Reusable Booster</h1>
+  <p class="authors">Swarnendu Ghosh<sup>*</sup>, David Muhič, Branko Šter</p>
+  <p class="affil">Faculty of Computer and Information Science (FRI), University of Ljubljana, Slovenia &nbsp;·&nbsp; <sup>*</sup>corresponding author</p>
+  <p class="venue">29th International Multiconference Information Society (IS 2026), Ljubljana, 5–9 October 2026 &nbsp;·&nbsp; Vol. 1, pp. 64–67 &nbsp;·&nbsp; DOI 10.70314/is.2026.skui.80</p>
+
+  <div class="actions">
+    <a class="btn primary" href="papers/rocketsim-is2026.pdf">Read the paper (PDF, 4 pages)</a>
+    <a class="btn" href="#cite">Cite</a>
+    <a class="btn" href="index.html#publications">All LANCER papers</a>
+  </div>
+
+  <div class="abstract">
+    <p><strong>Abstract.</strong> Reinforcement learning (RL) is increasingly proposed for controlling reusable rockets, but existing studies address landing, where touchdown gives the learner a clear goal. We ask what happens when the task is instead to hover at a fixed height, where no such goal event exists. We built RocketSim, a configurable rocket-control simulator in the Unity game engine, and trained proximal policy optimisation (PPO) to release a booster at 80 m and hold it at 30 m. The agent learned to stay upright, stay over the pad and fly until its tanks ran dry, but not to hold the commanded height: with nothing changed but the random seed, its final altitude ranged from the ground to the ceiling. Two causes are responsible. First, the reward ranks obedient flight highest, since a hand-written controller that follows the command scores 23% more under it, but far from the target it barely changes with height, so PPO has no gradient to follow. Second, below 33.6 t the engine cannot throttle under its 39% floor, so for the last 55% of the burn no setting holds altitude. We tried to repair both: three reshaped objectives cut the mean final error from 36 to 6 m but still strand one seed in five, and a vehicle that can throttle down sinks instead. Hover has to be fixed in the reward and in the vehicle together.</p>
+    <p class="keywords">Keywords: reinforcement learning, reusable launch vehicle, hover control, benchmark, reward shaping, Unity ML-Agents, PPO</p>
+  </div>
+
+  <h2>The short version</h2>
+  <p>Landing is an easy task to reward: the flight ends at touchdown and success is a clear event. Hovering at a set height has no such event. The agent is paid a little every second for being close to the target, and nothing ends the flight except a failure. We built a simulator to see what PPO does with that task, and the answer is that it learns almost everything except the one thing that was asked.</p>
+
+  <div class="stats">
+    <div class="stat"><b>24 – 105 m</b><span>mean altitude error across five seeds, at final scores within ±10% of each other</span></div>
+    <div class="stat warn"><b>100.3 vs 81.6</b><span>return of a simple hand-written controller that obeys the command, against the learned policy</span></div>
+    <div class="stat warn"><b>33.6 t</b><span>mass below which the engine, with its 39% throttle floor, can no longer hover: the last 55% of the burn</span></div>
+    <div class="stat ok"><b>36 → 6 m</b><span>mean final error with potential-based reward shaping, though one seed in five is still stranded</span></div>
+  </div>
+
+  <h2>RocketSim</h2>
+  <p>RocketSim is a rocket-control simulator built in the Unity game engine. It models the body, engine, throttle and gimbal limits, fuel use, atmosphere and drag. It defines tasks such as hover together with their reward functions and safety limits, and it connects to Unity ML-Agents, whose PPO implementation trains the agent. Every setting is recorded and frozen before a run starts, so any run can be reproduced exactly. The configured vehicle is a 41.2 m, 57.4 t booster with a single 845 kN engine that can throttle between 39% and 100%.</p>
+
+  <figure class="plain">
+    <div class="frame" style="padding:0;background:none;border:0"><img src="papers/img/rs-unity.jpg" alt="Screenshot of the RocketSim environment in Unity: a slender booster hovering above a landing pad, with a telemetry panel at upper left." width="1103" height="512" loading="lazy" /></div>
+    <figcaption><b>RocketSim running in Unity.</b> The booster is released at 80 m and has to hold 30 m over the pad. The panel at upper left shows velocity, thrust, fuel and gimbal.</figcaption>
+  </figure>
+
+  <figure class="narrow">
+    <div class="frame"><img src="papers/img/rs-vehicle.png" alt="Diagram of the configured vehicle: side elevation with LOX and RP-1 tanks, centre of pressure and mass, a forces-and-angles sketch, and every engine layout with the share of the propellant load that can hover." width="1179" height="1572" loading="lazy" /></div>
+    <figcaption><b>The configured vehicle.</b> Side elevation to scale, the forces and angles in the dynamics, and every engine layout and burn group RocketSim offers. Only the single-engine and centre-only layouts can hover for any part of the burn, and then only for 45% and 56% of the propellant load.</figcaption>
+  </figure>
+
+  <h2>What the agent learns, and what it does not</h2>
+  <p>Training is quick to show progress. Return and flight time converge across five seeds, so by those measures all five agents are equally good. The altitude error does not converge: it fans out from 24 m to 105 m. Runs that score the same hover four-fold apart, because the reward does not pin down where to hover.</p>
+
+  <figure>
+    <div class="frame"><img src="papers/img/rs-training.png" alt="Three training curves over 20 million steps for five seeds: episodic return and endurance converge, while mean altitude error spreads out." width="1800" height="444" loading="lazy" /></div>
+    <figcaption><b>Training benchmark, five seeds.</b> Return and episode endurance converge across seeds. Mean altitude error fans out, from 24 to 105 m at equal return. Dashed lines mark the full RocketSim run.</figcaption>
+  </figure>
+
+  <p>After training, the rocket flies steadily over the pad, within about 3 m of it and 2° of vertical, yet spends only about a fifth of each flight within 5 m of the commanded height. Which way an agent misses depends on its seed: over 200 episodes each, one of the five agents reaches the ceiling in 179 episodes, three run into the ground, and one burns its fuel 107 m above the target.</p>
+
+  <figure>
+    <div class="frame"><img src="papers/img/rs-flights.png" alt="Five test flights of one trained agent: plan views show tight lateral control; altitude traces on a log axis sag below the 30 metre target, approach the ground, then climb to the ceiling." width="1800" height="725" loading="lazy" /></div>
+    <figcaption><b>Five deterministic test flights of one trained agent (seed 0).</b> Top: plan view, with the pad at the cross. Bottom: altitude against time on a logarithmic axis, red below the 30 m target, green on it, blue above. Lateral control is tight. Every flight sags below the target, nears the ground, then climbs to the ceiling.</figcaption>
+  </figure>
+
+  <h2>Why: two separate causes</h2>
+
+  <h3>1. The reward gives PPO nothing to follow far from the target</h3>
+  <p>The reward already prefers obedient flight. A hand-written controller that switches the engine on and off to hold the height scores 100.3, against 81.6 for the learned agent, for every tolerance the authors tried. So the objective is not mis-ranked. It is uninformative: the reward is a flat plateau for merely surviving, with a narrow spike at the target height. Released 50 m away, the agent sees a height signal about a thousand times smaller than the ordinary run-to-run noise in its score, so there is nothing to climb.</p>
+
+  <figure>
+    <div class="frame"><img src="papers/img/rs-reward.png" alt="Top: reward rate against altitude, a flat survival plateau with a narrow spike at 30 metres. Bottom: altitude gradient on a log axis, falling below the return-noise floor away from the target." width="1350" height="694" loading="lazy" /></div>
+    <figcaption><b>The reward landscape.</b> Top: a flat plateau for surviving with a 5 m-wide spike at the target. Bottom: the altitude gradient on a log scale. Beyond about 16 m from the target one metre is worth less than the noise in the return.</figcaption>
+  </figure>
+
+  <h3>2. For the last 55% of the burn, hovering is physically impossible</h3>
+  <p>A burning rocket gets lighter and needs less thrust, but this engine cannot throttle below 39%. Once the vehicle weighs less than 33.6 t, even the lowest thrust exceeds its weight, so it can only climb. That happens 151 s into a 337 s burn. No other engine configuration helps: three or more engines raise the lightest hoverable mass to 100.8 t or beyond, well above the 57.4 t launch mass.</p>
+
+  <figure class="narrow">
+    <div class="frame"><img src="papers/img/rs-feasibility.png" alt="Top: thrust envelope against vehicle mass, with the weight curve leaving the feasible band at 33.6 tonnes. Bottom: return of an obedient controller against dead-band width, every setting beating the learned policy." width="1258" height="1036" loading="lazy" /></div>
+    <figcaption><b>Feasibility and obedience.</b> (a) Hover needs the weight to lie between minimum and maximum thrust, and it leaves that band at 33.6 t. (b) Return of an obedient controller against its dead-band: every setting beats the learned policy.</figcaption>
+  </figure>
+
+  <h2>Attempted fixes</h2>
+  <p>The paper tests four repairs. Three reshape the objective: a wider altitude term, a release inside the target band, and potential-based shaping that pays for progress toward the target everywhere. All three beat the configured reward, and potential-based shaping is best, reaching a 6 m mean final error against 36 m in 4.6 million steps instead of 8.5 million. Each still strands one or two seeds, and re-weighting alone does not help: a tenfold heavier altitude term still leaves a gradient of order 10<sup>−5</sup> at launch. The fourth repair lowers the throttle floor to 20% so hover is feasible for the whole burn. The climb disappears, and the vehicle sinks instead.</p>
+
+  <div class="note"><p><strong>Takeaway.</strong> Hover cannot be fixed in one place. The reward needs a gradient everywhere, the vehicle needs throttle authority for the whole burn, and results must be reported over several seeds, because equal scores can hide four-fold different behaviour. These are the open challenges the benchmark sets for future work.</p></div>
+
+  <h2>Scope</h2>
+  <p>The physics equations are standard textbook models. The model leaves out structural flexibility, propellant slosh, plume–ground interaction and sensor noise, and it is not calibrated against flight data: it is an algorithmic simulation, not a trajectory predictor. Multi-seed experiments use a faster three-degree-of-freedom reproduction of the task that matches the full RocketSim run's endurance to 3%, so that numbers across seeds are comparable. The authors found no earlier published RL benchmark for booster hover, so the numbers cannot be ranked against previous results.</p>
+
+  <h2>Code</h2>
+  <p>The paper states that RocketSim and the analysis code will be released open source on this site. That release is not yet online; this page will link to it when it is.</p>
+
+  <h2 id="cite">Cite</h2>
+<pre><code>@inproceedings{ghosh2026rocketsim,
+  author    = {Ghosh, Swarnendu and Muhi{\v c}, David and {\v S}ter, Branko},
+  title     = {{RocketSim}: Benchmarking Reinforcement-Learning Hover Control of a Reusable Booster},
+  booktitle = {29th International Multiconference Information Society (IS 2026)},
+  volume    = {1},
+  pages     = {64--67},
+  address   = {Ljubljana, Slovenia},
+  year      = {2026},
+  doi       = {10.70314/is.2026.skui.80}
+}</code></pre>
+
+  <div class="pager">
+    <a class="btn" href="index.html#publications">&larr; All LANCER papers</a>
+    <a class="btn" href="paper-posthoc-corruptions.html">Next: Post-hoc image corruptions &rarr;</a>
+  </div>
+</main>
+
+<footer>
+  <p style="font-weight:600;color:#c9d1d9;">LANCER — Learning Autonomous Navigation in Complex Environment using Reinforcement</p>
+  <p>This publication is co-funded by the European Union's Horizon Europe research and innovation programme under the Marie Skłodowska-Curie COFUND Postdoctoral Programme, grant agreement No. 101081355 – SMASH, and by the Republic of Slovenia and the European Union from the European Regional Development Fund. This work was also supported by the Slovenian Research and Innovation Agency (ARIS), research programme P2-0241, Synergetics of complex systems and processes.</p>
+  <p style="font-style:italic;">Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or European Research Executive Agency. Neither the European Union nor the granting authority can be held responsible for them.</p>
+</footer>
+
+</body>
+</html>

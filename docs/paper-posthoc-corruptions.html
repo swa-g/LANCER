@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Questioning Post-hoc Image Corruptions as a Proxy for Environmental Variation in Autonomous Driving | LANCER</title>
+  <meta name="description" content="IS 2026 paper from the LANCER project: a darkening filter reports as harmless the night that puts a driving agent off the road, while a fog filter matches physical fog. Filters are not a safe stand-in for weather." />
+  <link rel="canonical" href="https://swarnendughosh.com/LANCER/paper-posthoc-corruptions.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Questioning Post-hoc Image Corruptions as a Proxy for Environmental Variation in Autonomous Driving" />
+  <meta property="og:description" content="At the same measured change to the picture, a physical night costs a driving agent half its performance and the darkening filter costs nothing." />
+  <meta property="og:url" content="https://swarnendughosh.com/LANCER/paper-posthoc-corruptions.html" />
+  <meta property="og:image" content="https://swarnendughosh.com/LANCER/papers/img/ph-pairs.png" />
+  <link rel="stylesheet" href="papers/paper.css" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"ScholarlyArticle",
+   "headline":"Questioning Post-hoc Image Corruptions as a Proxy for Environmental Variation in Autonomous Driving",
+   "author":[{"@type":"Person","name":"Swarnendu Ghosh","url":"https://swarnendughosh.com/"},{"@type":"Person","name":"Branko Šter"}],
+   "datePublished":"2026-10","inLanguage":"en","pagination":"60-63",
+   "isPartOf":{"@type":"PublicationVolume","volumeNumber":"1","name":"29th International Multiconference Information Society (IS 2026)"},
+   "identifier":{"@type":"PropertyValue","propertyID":"DOI","value":"10.70314/is.2026.skui.79"},
+   "url":"https://swarnendughosh.com/LANCER/paper-posthoc-corruptions.html",
+   "keywords":"robustness evaluation, autonomous driving, reinforcement learning, image corruptions, simulation-to-reality gap, CARLA"}
+  </script>
+</head>
+<body>
+
+<nav>
+  <a class="brand" href="index.html">LANCER</a>
+  <a href="index.html">Home</a>
+  <a href="index.html#publications" class="active">Publications</a>
+  <a href="blog-research-talk.html">Research Talk</a>
+  <a href="blog-student-seminar.html">Student Seminar</a>
+  <a href="data-collection-api.html">Data Collection API</a>
+</nav>
+
+<main>
+  <div class="kicker">
+    <span class="badge">Information Society 2026</span>
+    <span class="badge green">Published</span>
+    <span class="badge">Autonomous driving</span>
+  </div>
+
+  <h1>Questioning Post-hoc Image Corruptions as a Proxy for Environmental Variation in Autonomous Driving</h1>
+  <p class="authors">Swarnendu Ghosh, Branko Šter</p>
+  <p class="affil">Faculty of Computer and Information Science (FRI), University of Ljubljana, Slovenia</p>
+  <p class="venue">29th International Multiconference Information Society (IS 2026), Ljubljana, 5–9 October 2026 &nbsp;·&nbsp; Vol. 1, pp. 60–63 &nbsp;·&nbsp; DOI 10.70314/is.2026.skui.79</p>
+
+  <div class="actions">
+    <a class="btn primary" href="papers/posthoc-corruptions-is2026.pdf">Read the paper (PDF, 4 pages)</a>
+    <a class="btn" href="#cite">Cite</a>
+    <a class="btn" href="index.html#publications">All LANCER papers</a>
+  </div>
+
+  <div class="abstract">
+    <p><strong>Abstract.</strong> Camera-driven cars are usually stress-tested by degrading recorded footage with standard image filters (darkening, fog-like veils) and checking how badly the vision network copes. We show this misleads, and that whether it does depends on the physics of the condition imitated. We take two conditions our simulator produces honestly, a night made by dimming the lights before rendering and a fog made by exponential thickening with scene depth, and match each to the filter named after it on measured picture change. Nine independently trained agents then drive both. Fog is reproduced faithfully at every strength. Night is not: at a picture change of 38 grey levels the physical night costs 0.51 of driving performance and the darkening filter matched to it costs nothing measurable, and all nine agents agree (sign test, <i>p</i> = 0.004). We test the natural explanation, that real weather removes detail by distance while a filter cannot, on 20 CARLA presets with metric depth. The signature is real and separates fog from a depth-blind filter, but nightfall scores as depth-blind itself, and it is nightfall that puts our agents off the road. The asymmetry reappears in training: post-hoc augmentation leaves an agent slightly worse against physical conditions (8.68 laps of ten against 9.05 unaugmented), while re-rendered conditions complete every lap.</p>
+    <p class="keywords">Keywords: robustness evaluation, autonomous driving, reinforcement learning, image corruptions, simulation-to-reality gap, CARLA</p>
+  </div>
+
+  <h2>The short version</h2>
+  <p>A common shortcut for testing a self-driving system is to take clear-weather footage and paint the weather on afterwards with an image filter. This paper asks whether that stand-in is safe, using the measure that matters: does the car stay on the road? For fog, the filter works. For night, it does not, and it fails in the dangerous direction by calling the worst condition harmless.</p>
+
+  <div class="stats">
+    <div class="stat warn"><b>0.51 vs 0.00</b><span>driving performance lost to a physical night, against the matched darkening filter, at the same picture change (all nine agents agree, <i>p</i> = 0.004)</span></div>
+    <div class="stat ok"><b>Fog: a match</b><span>physical fog and its filter agree at every strength; the nine agents split 3/9, 4/9 and 7/9 on which is worse</span></div>
+    <div class="stat"><b>34×</b><span>spread in fragility across nine agents whose clean skill differs by only 3.2%</span></div>
+    <div class="stat warn"><b>5.19 of 10 laps</b><span>completed by a clean-trained agent under the physical night, with half of all runs leaving the road</span></div>
+  </div>
+
+  <h2>Same change to the picture, different outcome</h2>
+  <p>The simulator makes a scene worse in two ways. An in-engine condition changes the world and re-renders it; a post-hoc condition edits the finished frame with one of 14 ImageNet-C style filters. The two were never calibrated against each other, so the paper matches them on measured picture change instead: for each in-engine condition it keeps the strength of the filter whose average pixel change is closest. At the strongest setting the night and its filter both shift every pixel by about 38 grey levels, within 4%.</p>
+
+  <figure>
+    <div class="frame"><img src="papers/img/ph-pairs.png" alt="Two rows of three frames: night, where the engine night drives the car off the road at step 350 while the darkening filter completes all 400 steps; and fog, where engine fog and its filter both complete all 400 steps." width="1500" height="780" loading="lazy" /></div>
+    <figcaption><b>Both conditions on the same road, agent and random seed</b>, driven by the most fragile of the nine agents. The engine night puts the car off the road while its filter does not. Engine fog and its filter are alike, and both are harmless.</figcaption>
+  </figure>
+
+  <figure>
+    <div class="frame"><video controls muted loop playsinline preload="none" poster="papers/img/ph-video-poster.jpg" aria-label="Side-by-side rollouts of night and fog: each row shows a clean frame, the physical condition and the matched filter.">
+      <source src="papers/posthoc-night-fog.mp4" type="video/mp4" />
+    </video></div>
+    <figcaption><b>The same comparison in motion.</b> Night and fog rollouts side by side: clean view, physical condition, matched filter. Press play to watch the engine night leave the road.</figcaption>
+  </figure>
+
+  <figure>
+    <div class="frame"><img src="papers/img/ph-damage.png" alt="Dot plot of mean driving damage over nine agents for each condition and strength, physical versus filter, on a symmetric-log axis." width="1500" height="1007" loading="lazy" /></div>
+    <figcaption><b>Mean damage over the nine agents.</b> Fog and its filter sit together at every strength. The physical night separates from its filter more as strength rises: +0.013, +0.082, +0.511.</figcaption>
+  </figure>
+
+  <h2>A distance signature that certifies scattering, not danger</h2>
+  <p>The obvious explanation is that real weather removes detail by distance, while a flat filter cannot. To test it, the paper defines a statistic, τ, that measures whether contrast was lost evenly or more in the far field, after removing everything a distance-blind operator could have produced. It is calibrated on 32 depth-blind operators, which sets an envelope of |τ| ≤ 0.228, then applied to a CARLA capture of 20 weather and illumination presets with a true metric depth channel.</p>
+
+  <ul class="points">
+    <li><strong>It works for fog.</strong> Dense fog scores τ = −0.504 against −0.040 for the benchmark's fog filter, and the five dense fogs are the only conditions in the capture that leave the envelope.</li>
+    <li><strong>It cannot see night.</strong> Nightfall scores −0.117 and its darkening filter +0.022, both inside the envelope, even though the night changes the picture more than twice as much.</li>
+    <li><strong>Standard fidelity metrics do not help.</strong> PSNR and SSIM call the filtered night the more degraded image, yet it is the engine night, not the filter, that does all the driving damage.</li>
+    <li><strong>The mechanism is retracted.</strong> Depth-blindness is not why the filters mislead. Across all 42 condition–strength pairs the renderer can produce, how strongly a condition strips the far field correlates with damage at ρ = +0.506, backwards for the explanation. The paper keeps the measurement and drops the explanation.</li>
+  </ul>
+
+  <figure>
+    <div class="frame"><img src="papers/img/ph-carla.png" alt="CARLA frames with a depth map: dense fog, engine versus fog filter, with tau values of minus 0.50 and minus 0.04; nightfall, engine versus darkening filter, with tau values of minus 0.12 and plus 0.02." width="1500" height="848" loading="lazy" /></div>
+    <figcaption><b>CARLA imagery with registered metric depth</b>, each engine condition beside the post-hoc operator that reproduces the same picture change. Dense fog erases the distance and leaves the envelope. Nightfall changes the picture far more and sits inside it, beside the darkening filter.</figcaption>
+  </figure>
+
+  <h2>Does augmenting with filters fix it?</h2>
+  <p>On a closed ten-lap circuit, three training regimes were compared, two converged seeds each: clean images only; post-hoc filters only; and filters plus re-rendered conditions. Five engine conditions were held out of every regime and used only for testing.</p>
+
+  <ul class="points">
+    <li>The clean-trained agent fails reliably under the physical night: 5.19 of ten laps, leaving the road in half of all runs.</li>
+    <li>Filter augmentation helps against that particular night (8.37 laps) but not against held-out physical conditions in general: 8.68 laps against 9.05 for no augmentation, so it is slightly worse.</li>
+    <li>The regime that also saw re-rendered conditions is best on every held-out physical condition, completing all ten laps in both seeds.</li>
+  </ul>
+  <p>Training on filters buys robustness mainly to filters. What transferred was having seen the renderer change the world, not the picture changed afterwards.</p>
+
+  <figure>
+    <div class="frame"><img src="papers/img/ph-loop.png" alt="Top: mean path of one clean-trained agent around four circuits under the engine night, with markers where runs left the road. Bottom: mean lateral offset around a lap, where the filtered condition lies on the clear line and the real night does not." width="1500" height="1159" loading="lazy" /></div>
+    <figcaption><b>One clean-trained agent, ten laps, 24 runs per condition.</b> (a) Its mean path under the in-engine night on each circuit, with a marker wherever a run left the road. (b) Mean driving line around a lap: the matched filter lies on the clear condition, the night does not.</figcaption>
+  </figure>
+
+  <div class="note"><p><strong>Takeaway.</strong> Manufacturing weather with filters fails selectively, which is worse than failing outright. A practitioner screening with the darkening filter would file the most dangerous condition tested as the safest, and a screen that passes on fog gives no assurance about night.</p></div>
+
+  <h2>Scope</h2>
+  <p>These are simulator measurements. The CARLA part establishes a correspondence in image statistics, not in driving, and the in-engine conditions are approximations: the panda3d fog is not scattering physics, and the night has no headlights, which plausibly overstates what darkness does to a lit vehicle. Nine agents with a thirty-four-fold spread in fragility, and two converged seeds per regime, leave the closed-circuit comparison an indication rather than a proof. Two directions follow: τ is blind to a change of illumination, which leaves absolute luminance as the likeliest remaining explanation and a testable one; and end-to-end architectures with a full CARLA closed loop would test whether the asymmetry survives a real perception stack.</p>
+
+  <h2 id="cite">Cite</h2>
+<pre><code>@inproceedings{ghosh2026posthoc,
+  author    = {Ghosh, Swarnendu and {\v S}ter, Branko},
+  title     = {Questioning Post-hoc Image Corruptions as a Proxy for Environmental Variation in Autonomous Driving},
+  booktitle = {29th International Multiconference Information Society (IS 2026)},
+  volume    = {1},
+  pages     = {60--63},
+  address   = {Ljubljana, Slovenia},
+  year      = {2026},
+  doi       = {10.70314/is.2026.skui.79}
+}</code></pre>
+
+  <div class="pager">
+    <a class="btn" href="paper-rocketsim.html">&larr; Previous: RocketSim</a>
+    <a class="btn" href="index.html#publications">All LANCER papers &rarr;</a>
+  </div>
+</main>
+
+<footer>
+  <p style="font-weight:600;color:#c9d1d9;">LANCER — Learning Autonomous Navigation in Complex Environment using Reinforcement</p>
+  <p>This publication is co-funded by the European Union's Horizon Europe research and innovation programme under the Marie Skłodowska-Curie COFUND Postdoctoral Programme, grant agreement No. 101081355 – SMASH, and by the Republic of Slovenia and the European Union from the European Regional Development Fund. This work was also supported by the Slovenian Research and Innovation Agency (ARIS), research programme P2-0241, Synergetics of complex systems and processes.</p>
+  <p style="font-style:italic;">Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or European Research Executive Agency. Neither the European Union nor the granting authority can be held responsible for them.</p>
+</footer>
+
+</body>
+</html>
