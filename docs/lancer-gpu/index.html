@@ -1,61 +1,186 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>LANCER-GPU – roads, traffic and vehicles</title><link rel="stylesheet" href="style.css"></head><body>
-<header><div class="wrap"><div class="kicker">LANCER · simulator</div>
-<h1>LANCER-GPU: draw a road network, fill it with traffic, drive it on the GPU</h1>
-<p class="lead">LANCER-GPU is a driving simulator written from scratch in PyTorch. A desktop app is used to design vehicles, roads and scenarios; a headless engine runs thousands of worlds at once on one GPU for reinforcement learning. This page shows three parts of it: the road builder, the rule-based traffic and the vehicle models.</p>
+<title>LANCER-GPU – user guide</title><link rel="stylesheet" href="style.css"></head><body>
+<header><div class="wrap"><div class="kicker">LANCER · simulator · user guide</div>
+<h1>LANCER-GPU user guide</h1>
+<p class="lead">LANCER-GPU is a driving simulator written from scratch in PyTorch. A desktop app is used to design vehicles, roads, sensors and scenarios; a headless engine runs thousands of worlds at once on one GPU for reinforcement learning. This guide walks through the app tab by tab.</p>
 <p class="meta">Swarnendu Ghosh · University of Ljubljana · development build, December 2026</p></div></header>
 
-<section><div class="wrap"><div class="grid g4">
+<nav class="toc"><div class="wrap">
+<a href="#overview">Overview</a>
+<a class="d" href="#home">Home</a><a class="d" href="#vehicle">Vehicle</a><a class="d" href="#route">Route</a><a class="d" href="#sensors">Sensors</a>
+<a class="p" href="#scenario">Scenario</a><a class="p" href="#model">Model</a><a class="p" href="#train">Train</a><a class="p" href="#runs">Runs</a><a class="p" href="#playback">Playback</a>
+<a href="#speed">Speed</a>
+</div></nav>
+
+<section id="overview"><div class="wrap">
+<div class="grid g4">
 <div class="card stat"><b>307,000</b><span>agent-steps per second, environment only (1,024 worlds × 12 cars, one GTX 1080 Ti)</span></div>
 <div class="card stat"><b>500 Hz</b><span>vehicle physics, with control at 10 Hz</span></div>
 <div class="card stat"><b>72</b><span>road users in the parametric fleet</span></div>
 <div class="card stat"><b>15–34×</b><span>faster than the same code on an 8-core CPU, depending on batch size</span></div>
-</div></div></section>
-
-<section><div class="wrap"><h2>1 · Road-building interface</h2>
-<p>Roads are drawn directly on a canvas at lane level. Each road has a cross-section (vehicle lanes, bike lanes, pavements, parking, bus stops), and junctions are generated where roads meet, with their connectors, conflict zones and priority rules. The same plan is exported to the engine as tensors.</p>
-<figure class="dark"><img src="img/ui_roads.jpg" alt="Road network tab of the LANCER-GPU app"><figcaption>The road network tab of the desktop app, with a four-arm junction and its lane connectors.</figcaption></figure>
-<div class="grid g2">
-<figure><img src="img/junctions.jpg" alt="Junction samples"><figcaption>Junction types built with the editor: crossings and T-junctions at different angles, staggered and multi-arm layouts, with junction zones, connectors and priority.</figcaption></figure>
-<figure><img src="img/roundabouts.jpg" alt="Roundabout samples"><figcaption>Roundabouts: mini, single-lane, two-lane and multi-arm, with entries, give-way lines and crossings.</figcaption></figure>
 </div>
-<figure><img src="img/district.jpg" alt="A district with all layers"><figcaption>A small district with every layer switched on: vehicle network, bike routes, pedestrian routes and crossings, bus stops and parking. Each layer is also available as a graph (right).</figcaption></figure>
-<figure class="dark"><img src="img/jam.jpg" alt="Editing a road with a car park"><figcaption>Editing a street with roadside lanes and a car park; the panel on the right sets the lane types of the selected road.</figcaption></figure>
-</div></section>
-
-<section><div class="wrap"><h2>2 · Rule-based (IDM) traffic</h2>
-<p>Background traffic follows rules. Each vehicle tracks its route with pure pursuit, keeps its distance with the Intelligent Driver Model (IDM), and yields according to signals, priorities and junction conflict zones. It runs in the same batched engine as the learning agents and serves as their baseline.</p>
-<div class="grid g2">
-<figure class="dark"><img src="img/traffic_grid.jpg" alt="Traffic on a town grid"><figcaption>Simulated traffic on a town-centre grid with two car parks.</figcaption></figure>
-<figure class="dark"><img src="img/traffic_signal.jpg" alt="Signalised crossing"><figcaption>A signalised pedestrian crossing in the simulation view.</figcaption></figure>
+<h2 style="margin-top:34px">How the app is organised</h2>
+<p>The tabs follow the order of the work: build a vehicle, draw the roads, mount the sensors, set the task, design the agent, train it, compare the runs, and watch the result.</p>
+<div class="flow">
+<span class="d">Vehicle</span><i>→</i><span class="d">Route</span><i>→</i><span class="d">Sensors</span><i>→</i><span class="p">Scenario</span><i>→</i><span class="p">Model</span><i>→</i><span class="p">Train</span><i>→</i><span class="p">Runs</span><i>→</i><span class="p">Playback</span>
 </div>
-<div class="grid g2" style="align-items:start">
-<figure><img src="img/rule_trails.jpg" alt="Paths of rule-based vehicles at a junction"><figcaption>Paths of the rule-based drivers at a four-way junction without signals, 12 cars at a time, coloured by the arm they came from.</figcaption></figure>
-<div class="card"><h3>The baseline in numbers</h3>
-<p class="mute">Four-way junction, three lanes per arm, no signals, 12 cars, 64 worlds, 5 simulated minutes.</p>
-<table><tr><th>Drivers</th><th>Success</th><th>Collisions</th><th>Time-outs</th><th>Cars cleared / min</th></tr>
-<tr class="hl"><td>Rules (pure pursuit + IDM + yield)</td><td class="n">84.9%</td><td class="n">0.0%</td><td class="n">15.1%</td><td class="n">17.9</td></tr>
+<table style="margin-top:16px">
+<tr><th>Tab</th><th>Status</th><th>What it is for</th></tr>
+<tr><td>Home</td><td><span class="badge done" style="margin:0">Completed</span></td><td>Start page: the tabs in workflow order, the open project's status, what needs attention</td></tr>
+<tr><td>Vehicle</td><td><span class="badge done" style="margin:0">Completed</span></td><td>Pick a vehicle from the fleet, shape it, tune its mechanics, test-drive it, compare vehicles</td></tr>
+<tr><td>Route</td><td><span class="badge done" style="margin:0">Completed</span></td><td>Draw road networks with junctions, crossings, parking and props; connect lanes; run traffic</td></tr>
+<tr><td>Sensors</td><td><span class="badge done" style="margin:0">Completed</span></td><td>Build a sensor rig on a vehicle, inspect every output, run the rig live</td></tr>
+<tr><td>Scenario</td><td><span class="badge dev" style="margin:0">Under development</span></td><td>Where cars start and go, episode rules, rule-based drivers</td></tr>
+<tr><td>Model</td><td><span class="badge dev" style="margin:0">Under development</span></td><td>Design the agent as node graphs: observation, networks, output, reward, loss, training plan</td></tr>
+<tr><td>Train</td><td><span class="badge dev" style="margin:0">Under development</span></td><td>Set up and launch training on the local GPU or on the FRIDA cluster</td></tr>
+<tr><td>Runs</td><td><span class="badge dev" style="margin:0">Under development</span></td><td>All training runs, local and remote, with charts and checkpoints</td></tr>
+<tr><td>Playback</td><td><span class="badge dev" style="margin:0">Under development</span></td><td>Watch a trained agent drive, on a wall of street cameras with live charts</td></tr>
 </table>
-<p class="mute" style="margin-top:12px">The rule-based drivers never collide and give way by the priority rules. They are the reference that learning agents are measured against.</p></div>
-</div></div></section>
-
-<section><div class="wrap"><h2>3 · Vehicle models</h2>
-<p>Vehicles are parametric. Dimensions, wheels, mass, powertrain and brakes are set in the vehicle tab, and the body is generated to match. The fleet has 72 road users: cars, vans, buses, trucks, two- and three-wheelers and pedestrians. Dynamics run at 500 Hz with a ray-cast wheel model.</p>
-<figure class="dark"><img src="img/ui_vehicle.jpg" alt="Vehicle tab"><figcaption>The vehicle tab: sliders for body and chassis on the left, dimensioned side, top and rear views, and a turntable preview.</figcaption></figure>
-<div class="grid g2">
-<figure class="dark"><img src="img/sheet_sedan.jpg" alt="Sedan model sheet"><figcaption>Model sheet of a sedan generated from its parameters.</figcaption></figure>
-<figure class="dark"><img src="img/night_rain.jpg" alt="Night scene in rain"><figcaption>The same vehicles in a rendered scene: a shopping street at night in rain.</figcaption></figure>
-</div>
-<figure class="dark"><img src="img/roundabout_dusk.jpg" alt="Roundabout at dusk"><figcaption>A roundabout at dusk in rain, rendered by the app's own 3D view.</figcaption></figure>
+<p class="today" style="margin-top:14px">For tabs under development, this guide shows the planned screens. Until they are ready, scenarios are set up in configuration files and training runs headless from the command line, on a local GPU or on FRIDA.</p>
 </div></section>
 
-<section><div class="wrap"><h2>4 · Speed on three GPUs</h2>
+<!-- ================= COMPLETED ================= -->
+
+<section id="home"><div class="wrap"><h2>Home<span class="badge done">Completed</span></h2>
+<p>The start page lists the tabs in the order of the work, with a button to each, and shows where the open project stands: which road plans, networks, vehicles and scenarios it holds, what to do next, and anything that needs attention (for example a road network older than its plan, or unsaved work that can be restored).</p>
+<figure class="dark"><a href="img/guide/home.jpg"><img src="img/guide/home.jpg" alt="Home tab"></a><figcaption>Home: the seven steps on the left, the project's status and a "Needs attention" box on the right. The bar at the top shows the FRIDA connection and the compute device.</figcaption></figure>
+</div></section>
+
+<section id="vehicle"><div class="wrap"><h2>Vehicle<span class="badge done">Completed</span></h2>
+<p>Every vehicle is parametric: dimensions, wheels, mass, powertrain and brakes are set by bounded controls, and the body is generated to match. The fleet has 72 road users, from pedestrians and wheelchairs to bicycles, motorcycles, auto-rickshaws, cars, vans, buses, trucks and construction vehicles, each sized and shaped on a real vehicle.</p>
+<h3>Workflow</h3>
+<ol class="steps">
+<li><span class="stage">1 Choose</span> Pick a vehicle from the fleet (filtered by axle group or searched) and dress it: paint, wheels, glass, lamps, roof.</li>
+<li><span class="stage">2 Externals</span> Set its outside, size and form, on measured orthographic views.</li>
+<li><span class="stage">3 Internals</span> Set its mechanics (mass, drivetrain, steering, suspension, tyres, aerodynamics) and see the performance they give.</li>
+<li><span class="stage">4 Run</span> Drive it on a proving ground with the keyboard; the physics runs on the local GPU and the mechanics can be changed while driving.</li>
+<li><span class="stage">5 Compare</span> Put up to four vehicles side by side, with numbers and graphs.</li>
+</ol>
+<p>Save the result as your own variant; it is stored as a configuration file in the project and used by the other tabs.</p>
+<figure class="dark"><a href="img/guide/veh_choose.jpg"><img src="img/guide/veh_choose.jpg" alt="Vehicle tab, Choose stage"></a><figcaption><b>Choose.</b> The fleet browser on the left, five views of the selected vehicle in the middle, and its look on the right (body, roof, pillars and rim colours, glass, lamps).</figcaption></figure>
+<figure class="dark"><a href="img/guide/veh_drive.jpg"><img src="img/guide/veh_drive.jpg" alt="Test drive"></a><figcaption><b>Run.</b> Driving on the proving ground with a chase camera and a speed and tyre read-out; the panel on the right changes the mechanics of the running car.</figcaption></figure>
+</div></section>
+
+<section id="route"><div class="wrap"><h2>Route<span class="badge done">Completed</span></h2>
+<p>Road networks are drawn on a canvas at lane level and kept as a route plan. Junctions are generated where roads meet, with their lane connectors, conflict zones and priority rules. Saving the plan writes the road network that the engine, the Sensors tab and the Scenario tab read.</p>
+<h3>Workflow</h3>
+<ol class="steps">
+<li><b>Draw (D).</b> Draw roads as lines, arcs, curves, street grids or rings (roundabouts), with lanes, medians, footways and bike lanes. The same tool adds bus stops, crossings, car parks, roadside parking, and over- and underpasses. Alignment guides help with parallel roads and right angles.</li>
+<li><b>Select (V).</b> Move and edit nodes and roads; the panel on the right sets the selected road's lanes and speed.</li>
+<li><b>Connect (K).</b> Check and edit how lanes connect through each junction (<i>Route</i>), list missing routes (<i>Check</i>), and find the best route from A to B for a car, bus, bike or pedestrian (<i>Navigate</i>).</li>
+<li><b>Traffic (T).</b> Traffic lights with their signal plans, signs and speed limits are placed at the junctions by themselves; click one to change it.</li>
+<li><b>Props (B).</b> Street lights, barriers, foliage, buildings and other surroundings. <i>Fill</i> fills a whole block with one click.</li>
+<li><b>Simulate (X).</b> Run rule-based traffic on the plan, in 2D or 3D, with play, step, speed, and a heatmap of traffic density.</li>
+</ol>
+<div class="grid g2">
+<figure class="dark"><a href="img/guide/route_draw.jpg"><img src="img/guide/route_draw.jpg" alt="Drawing arcs and slip roads"></a><figcaption><b>Draw.</b> Arcs and chained curves, a road leaving an outer lane, and a slip road between two roads.</figcaption></figure>
+<div>
+<figure class="dark" style="margin-top:0"><a href="img/guide/route_connect.jpg"><img src="img/guide/route_connect.jpg" alt="Connect tool"></a><figcaption><b>Connect.</b> Lane connectors for vehicles, buses, bikes and pedestrians, drawn per lane.</figcaption></figure>
+<figure class="dark"><a href="img/guide/route_props.jpg"><img src="img/guide/route_props.jpg" alt="Fill tool"></a><figcaption><b>Props → Fill.</b> Pointing at a block, a side or a corner previews the fill; a click places it.</figcaption></figure>
+</div></div>
+<figure class="dark"><a href="img/guide/route_sim.jpg"><img src="img/guide/route_sim.jpg" alt="Simulation on a town grid"></a><figcaption><b>Simulate.</b> Traffic running on a town-centre grid with car parks: 101 vehicles and 308 pedestrians. The panel on the right shows the clock, departures, arrivals and deadlocks.</figcaption></figure>
+<figure class="dark"><a href="img/guide/route_3d.jpg"><img src="img/guide/route_3d.jpg" alt="3D view of a district"></a><figcaption>The same plan in 3D, with filled blocks, buildings and car parks. Time of day and weather are set in the small panel.</figcaption></figure>
+<div class="grid g2">
+<figure><a href="img/junctions.jpg"><img src="img/junctions.jpg" alt="Junction samples"></a><figcaption>Junction types: crossings and T-junctions at different angles, staggered and multi-arm layouts.</figcaption></figure>
+<figure><a href="img/roundabouts.jpg"><img src="img/roundabouts.jpg" alt="Roundabout samples"></a><figcaption>Roundabouts: mini, single-lane, two-lane and multi-arm, with entries, give-way lines and crossings.</figcaption></figure>
+</div>
+</div></section>
+
+<section id="sensors"><div class="wrap"><h2>Sensors<span class="badge done">Completed</span></h2>
+<p>A sensor rig is a set of sensors mounted on a vehicle. The catalogue has cameras (pinhole, fisheye, 360°, near-infrared, thermal), lidars (spinning, solid-state, 2D), radar, ultrasonic, proximity, GNSS, IMU, wheel odometry, and ground-truth outputs (depth, semantic and instance images, objects, a bird's-eye road layout). All are computed in batch on the GPU.</p>
+<h3>Workflow</h3>
+<ol class="steps">
+<li><span class="stage">1 Vehicle</span> Pick the vehicle the rig is for. A rig can start from a preset; it hangs from anchors (roof, windscreen, bumpers, mirrors), so it follows the vehicle's shape.</li>
+<li><span class="stage">2 Rig</span> Add sensors from the catalogue and place them by dragging on the side, top, front and back views; set each one's parameters (channels, field of view, range, noise, rate, latency).</li>
+<li><span class="stage">3 Outputs</span> Take one test frame and see every sensor's data, with its tensor shape, data type, unit, rate and data rate. Time of day, weather and quality are chosen here.</li>
+<li><span class="stage">4 Run</span> Drive the vehicle (by keyboard or a lane-keeping autopilot) and watch the whole rig live on the simulation clock; record short clips; read the cost of each sensor.</li>
+</ol>
+<figure class="dark"><a href="img/guide/sens_rig.jpg"><img src="img/guide/sens_rig.jpg" alt="Rig stage"></a><figcaption><b>Rig.</b> Catalogue and the rig's sensor list on the left, the coverage of each sensor on four views, and the selected lidar's mount and parameters on the right, with its output tensors listed below.</figcaption></figure>
+<div class="grid g2">
+<figure class="dark"><a href="img/guide/sens_outputs.jpg"><img src="img/guide/sens_outputs.jpg" alt="Outputs stage"></a><figcaption><b>Outputs.</b> One test frame: pinhole, fisheye, 360°, near-infrared, thermal and lidar images, with the table of shapes and data rates.</figcaption></figure>
+<figure class="dark"><a href="img/guide/sens_truth.jpg"><img src="img/guide/sens_truth.jpg" alt="Ground truth outputs"></a><figcaption><b>Outputs, ground truth.</b> Depth, semantic, instance and radial-velocity images beside the radar detections.</figcaption></figure>
+</div>
+<figure class="dark"><a href="img/guide/sens_run.jpg"><img src="img/guide/sens_run.jpg" alt="Run stage"></a><figcaption><b>Run.</b> A 32-sensor rig live while driving: front camera, bird's-eye layout and five radars, with the time each sensor takes per sample.</figcaption></figure>
+</div></section>
+
+<!-- ================= IN DEVELOPMENT ================= -->
+
+<section id="scenario"><div class="wrap"><h2>Scenario<span class="badge dev">Under development</span></h2>
+<p>The task the agents learn: which road network and rig to use, how many cars of which classes, where trips start and end, and when an episode ends.</p>
+<div class="plan"><h3>Planned</h3>
+<ol class="steps">
+<li><b>World.</b> Pick a road network saved from Route and a rig saved from Sensors.</li>
+<li><b>Cars and trips.</b> Cars per world and the mix of vehicle classes; origin and destination car parks; spacing and respawn.</li>
+<li><b>Episode rules.</b> Time-out, speed limit, what counts as success (stopping in the destination), off-road grace.</li>
+<li><b>Preview.</b> Run the scenario with rule-based drivers in the 3D view before training.</li>
+</ol></div>
+<figure class="dark"><a href="img/guide/scenario.jpg"><img src="img/guide/scenario.jpg" alt="Planned Scenario tab"></a><figcaption>Planned layout: settings on the left, the parking lots and their roles in the middle, a 3D preview on the right, training charts below.</figcaption></figure>
+</div></section>
+
+<section id="model"><div class="wrap"><h2>Model<span class="badge dev">Under development</span></h2>
+<p>The agent is designed as a set of node graphs, one page per part, in the style of a node editor. Each page has a library of nodes on the left, the graph in the middle, the selected node's settings on the right, and a table of shapes, costs or last-run values below. A <i>Check</i> button verifies that the graph is valid, that shapes match, that it runs on the GPU and that gradients reach every parameter; <i>Train with this model</i> opens the Train tab with it.</p>
+<div class="plan"><h3>Planned pages</h3>
+<ol class="steps">
+<li><span class="stage">1 Overview</span> The whole model on one page, with a summary of each part and the last check.</li>
+<li><span class="stage">2 Observation</span> What each car sees: groups of inputs from the environment and the sensors, derived values, masks for empty slots.</li>
+<li><span class="stage">3 Networks</span> Actor and critic built from layers (MLP, convolution, set encoders, attention, memory) or custom Python nodes, with parameters and time per batch.</li>
+<li><span class="stage">4 Output</span> The action heads (for example steering and throttle, or yield / go) and how they map to the car's controls.</li>
+<li><span class="stage">5 Reward</span> Reward terms (progress, success, collision, comfort, near miss…) wired to a sum, each charted during training.</li>
+<li><span class="stage">6 Loss</span> The training losses (for example the PPO terms) and any auxiliary losses.</li>
+<li><span class="stage">7 Training plan</span> Phases run in order in one run folder (for example supervised perception, then RL, then fine-tuning), each with its data, frozen and trained blocks, stopping rule and time estimate.</li>
+</ol></div>
+<figure class="dark"><a href="img/guide/model_overview.jpg"><img src="img/guide/model_overview.jpg" alt="Model tab overview"></a><figcaption><b>Overview.</b> Observation, networks, output, reward and loss for a 12-car junction model, with the check results on the right.</figcaption></figure>
+<div class="grid g2">
+<figure class="dark"><a href="img/guide/model_obs.jpg"><img src="img/guide/model_obs.jpg" alt="Observation page"></a><figcaption><b>Observation.</b> Inputs from the environment grouped per car.</figcaption></figure>
+<figure class="dark"><a href="img/guide/model_networks.jpg"><img src="img/guide/model_networks.jpg" alt="Networks page"></a><figcaption><b>Networks.</b> A decentralised actor shared by every car and a centralised critic that reuses its encoders.</figcaption></figure>
+<figure class="dark"><a href="img/guide/model_reward.jpg"><img src="img/guide/model_reward.jpg" alt="Reward page"></a><figcaption><b>Reward.</b> Reward terms wired to a per-car sum; the table below shows each term's share in the last run.</figcaption></figure>
+<figure class="dark"><a href="img/guide/model_loss.jpg"><img src="img/guide/model_loss.jpg" alt="Loss page"></a><figcaption><b>Loss.</b> Policy, value and entropy terms and an auxiliary prediction loss.</figcaption></figure>
+</div>
+<figure class="dark"><a href="img/guide/model_plan.jpg"><img src="img/guide/model_plan.jpg" alt="Training plan page"></a><figcaption><b>Training plan.</b> Three phases (perception, RL, fine-tune), each with its data, trained and frozen blocks, losses and stopping rule; the table below estimates time and GPU memory per phase.</figcaption></figure>
+</div></section>
+
+<section id="train"><div class="wrap"><h2>Train<span class="badge dev">Under development</span></h2>
+<p>Launches training of the model from the Model tab on the scenario from the Scenario tab.</p>
+<div class="plan"><h3>Planned</h3>
+<ol class="steps">
+<li><b>Run.</b> Name, scenario and rig.</li>
+<li><b>Scale.</b> Number of worlds, total steps, control and physics rates, seed.</li>
+<li><b>Hyperparameters.</b> Learning rate, discount, clipping, epochs, entropy and value coefficients.</li>
+<li><b>Target.</b> Local GPU or FRIDA (GPU or CPU partition); <i>Validate</i> builds a small environment and checks the agent and the cluster login before <i>Launch</i>.</li>
+</ol></div>
+<figure class="dark"><a href="img/guide/train.jpg"><img src="img/guide/train.jpg" alt="Planned Train tab"></a><figcaption>Planned layout: run, agent and scale on the left, the optimiser in the middle, target, validation and log on the right. The FRIDA terminal sits in the dock below, next to the charts.</figcaption></figure>
+</div></section>
+
+<section id="runs"><div class="wrap"><h2>Runs<span class="badge dev">Under development</span></h2>
+<p>One table of all training runs, local and on FRIDA, with their state and progress.</p>
+<div class="plan"><h3>Planned</h3>
+<ol class="steps">
+<li>Filter runs by state and target; sync remote runs.</li>
+<li>Open the charts of one or several runs (return, outcome rates, episode length, reward terms, losses, throughput).</li>
+<li>Download a checkpoint, cancel a run, or open it in Playback.</li>
+</ol></div>
+<figure class="dark"><a href="img/guide/runs.jpg"><img src="img/guide/runs.jpg" alt="Planned Runs tab"></a><figcaption>Planned layout: the runs table, actions and details of the selected run, with the charts below. The rows are examples.</figcaption></figure>
+</div></section>
+
+<section id="playback"><div class="wrap"><h2>Playback<span class="badge dev">Under development</span></h2>
+<p>Brings a trained model back and shows it driving, as footage from street cameras.</p>
+<div class="plan"><h3>Planned</h3>
+<ol class="steps">
+<li>Import a model from a run (local or FRIDA) and pick a checkpoint.</li>
+<li>Play, pause, step and change speed; set the seed and number of cars.</li>
+<li>Watch a 2×2 wall of camera views at the junction, optionally with a CCTV look, record it as video, and follow live charts.</li>
+</ol></div>
+<figure class="dark"><a href="img/guide/playback.jpg"><img src="img/guide/playback.jpg" alt="Planned Playback tab"></a><figcaption>Planned layout: model and playback controls on the left, four camera views, live monitoring charts below.</figcaption></figure>
+</div></section>
+
+<section id="speed"><div class="wrap"><h2>Speed on three GPUs</h2>
 <p>Measured in December 2026 with the same code. Traffic: rule-based drivers on a 5×5 street grid, 275 road users per world. Training: multi-agent PPO at a 12-car junction with full vehicle physics, including policy updates.</p>
 <table><tr><th>GPU</th><th class="n">Traffic (road-user steps/s)</th><th class="n">Training (agent-steps/s)</th></tr>
 <tr><td>GTX 1080 Ti (2017 desktop card)</td><td class="n">0.71 million</td><td class="n">109,000</td></tr>
 <tr><td>GH200</td><td class="n">5.3 million</td><td class="n">–</td></tr>
 <tr class="hl"><td>B200</td><td class="n">7.0 million</td><td class="n">319,000 (12,288 agents)</td></tr></table>
+<figure class="dark"><a href="img/night_rain.jpg"><img src="img/night_rain.jpg" alt="Night scene in rain"></a><figcaption>The app's own 3D view: a shopping street at night in rain.</figcaption></figure>
 </div></section>
-<footer><div class="wrap">LANCER is funded by the Marie Skłodowska-Curie COFUND programme SMASH. Speed figures were measured on an NVIDIA GTX 1080 Ti with PyTorch 2.14; training including policy updates ran at 109,000 agent-steps per second (256 worlds × 12 cars).</div></footer>
+<footer><div class="wrap">LANCER is funded by the Marie Skłodowska-Curie COFUND programme SMASH. Screens of tabs under development show planned layouts and may change.</div></footer>
 </body></html>
