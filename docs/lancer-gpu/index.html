@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>LANCER-GPU – roads, traffic and vehicles</title><link rel="stylesheet" href="style.css"></head><body>
+<header><div class="wrap"><div class="kicker">LANCER · simulator</div>
+<h1>LANCER-GPU: draw a road network, fill it with traffic, drive it on the GPU</h1>
+<p class="lead">LANCER-GPU is a driving simulator written from scratch in PyTorch. A desktop app is used to design vehicles, roads and scenarios; a headless engine runs thousands of worlds at once on one GPU for reinforcement learning. This page shows three parts of it: the road builder, the rule-based traffic and the vehicle models.</p>
+<p class="meta">Swarnendu Ghosh · University of Ljubljana · development build, December 2026</p></div></header>
+
+<section><div class="wrap"><div class="grid g4">
+<div class="card stat"><b>307,000</b><span>agent-steps per second, environment only (1,024 worlds × 12 cars, one GTX 1080 Ti)</span></div>
+<div class="card stat"><b>500 Hz</b><span>vehicle physics, with control at 10 Hz</span></div>
+<div class="card stat"><b>72</b><span>road users in the parametric fleet</span></div>
+<div class="card stat"><b>15–34×</b><span>faster than the same code on an 8-core CPU, depending on batch size</span></div>
+</div></div></section>
+
+<section><div class="wrap"><h2>1 · Road-building interface</h2>
+<p>Roads are drawn directly on a canvas at lane level. Each road has a cross-section (vehicle lanes, bike lanes, pavements, parking, bus stops), and junctions are generated where roads meet, with their connectors, conflict zones and priority rules. The same plan is exported to the engine as tensors.</p>
+<figure class="dark"><img src="img/ui_roads.jpg" alt="Road network tab of the LANCER-GPU app"><figcaption>The road network tab of the desktop app, with a four-arm junction and its lane connectors.</figcaption></figure>
+<div class="grid g2">
+<figure><img src="img/junctions.jpg" alt="Junction samples"><figcaption>Junction types built with the editor: crossings and T-junctions at different angles, staggered and multi-arm layouts, with junction zones, connectors and priority.</figcaption></figure>
+<figure><img src="img/roundabouts.jpg" alt="Roundabout samples"><figcaption>Roundabouts: mini, single-lane, two-lane and multi-arm, with entries, give-way lines and crossings.</figcaption></figure>
+</div>
+<figure><img src="img/district.jpg" alt="A district with all layers"><figcaption>A small district with every layer switched on: vehicle network, bike routes, pedestrian routes and crossings, bus stops and parking. Each layer is also available as a graph (right).</figcaption></figure>
+<figure class="dark"><img src="img/jam.jpg" alt="Editing a road with a car park"><figcaption>Editing a street with roadside lanes and a car park; the panel on the right sets the lane types of the selected road.</figcaption></figure>
+</div></section>
+
+<section><div class="wrap"><h2>2 · Rule-based (IDM) traffic</h2>
+<p>Background traffic follows rules. Each vehicle tracks its route with pure pursuit, keeps its distance with the Intelligent Driver Model (IDM), and yields according to signals, priorities and junction conflict zones. It runs in the same batched engine as the learning agents and serves as their baseline.</p>
+<div class="grid g2">
+<figure class="dark"><img src="img/traffic_grid.jpg" alt="Traffic on a town grid"><figcaption>Simulated traffic on a town-centre grid with two car parks.</figcaption></figure>
+<figure class="dark"><img src="img/traffic_signal.jpg" alt="Signalised crossing"><figcaption>A signalised pedestrian crossing in the simulation view.</figcaption></figure>
+</div>
+<div class="grid g2" style="align-items:start">
+<figure><img src="img/rule_trails.jpg" alt="Paths of rule-based vehicles at a junction"><figcaption>Paths of the rule-based drivers at a four-way junction without signals, 12 cars at a time, coloured by the arm they came from.</figcaption></figure>
+<div class="card"><h3>The baseline in numbers</h3>
+<p class="mute">Four-way junction, three lanes per arm, no signals, 12 cars, 64 worlds, 5 simulated minutes.</p>
+<table><tr><th>Drivers</th><th>Success</th><th>Collisions</th><th>Time-outs</th><th>Cars cleared / min</th></tr>
+<tr class="hl"><td>Rules (pure pursuit + IDM + yield)</td><td class="n">84.9%</td><td class="n">0.0%</td><td class="n">15.1%</td><td class="n">17.9</td></tr>
+</table>
+<p class="mute" style="margin-top:12px">The rule-based drivers never collide and give way by the priority rules. They are the reference that learning agents are measured against.</p></div>
+</div></div></section>
+
+<section><div class="wrap"><h2>3 · Vehicle models</h2>
+<p>Vehicles are parametric. Dimensions, wheels, mass, powertrain and brakes are set in the vehicle tab, and the body is generated to match. The fleet has 72 road users: cars, vans, buses, trucks, two- and three-wheelers and pedestrians. Dynamics run at 500 Hz with a ray-cast wheel model.</p>
+<figure class="dark"><img src="img/ui_vehicle.jpg" alt="Vehicle tab"><figcaption>The vehicle tab: sliders for body and chassis on the left, dimensioned side, top and rear views, and a turntable preview.</figcaption></figure>
+<div class="grid g2">
+<figure class="dark"><img src="img/sheet_sedan.jpg" alt="Sedan model sheet"><figcaption>Model sheet of a sedan generated from its parameters.</figcaption></figure>
+<figure class="dark"><img src="img/night_rain.jpg" alt="Night scene in rain"><figcaption>The same vehicles in a rendered scene: a shopping street at night in rain.</figcaption></figure>
+</div>
+<figure class="dark"><img src="img/roundabout_dusk.jpg" alt="Roundabout at dusk"><figcaption>A roundabout at dusk in rain, rendered by the app's own 3D view.</figcaption></figure>
+</div></section>
+
+<section><div class="wrap"><h2>4 · Speed on three GPUs</h2>
+<p>Measured in December 2026 with the same code. Traffic: rule-based drivers on a 5×5 street grid, 275 road users per world. Training: multi-agent PPO at a 12-car junction with full vehicle physics, including policy updates.</p>
+<table><tr><th>GPU</th><th class="n">Traffic (road-user steps/s)</th><th class="n">Training (agent-steps/s)</th></tr>
+<tr><td>GTX 1080 Ti (2017 desktop card)</td><td class="n">0.71 million</td><td class="n">109,000</td></tr>
+<tr><td>GH200</td><td class="n">5.3 million</td><td class="n">–</td></tr>
+<tr class="hl"><td>B200</td><td class="n">7.0 million</td><td class="n">319,000 (12,288 agents)</td></tr></table>
+</div></section>
+<footer><div class="wrap">LANCER is funded by the Marie Skłodowska-Curie COFUND programme SMASH. Speed figures were measured on an NVIDIA GTX 1080 Ti with PyTorch 2.14; training including policy updates ran at 109,000 agent-steps per second (256 worlds × 12 cars).</div></footer>
+</body></html>
